@@ -1,0 +1,8 @@
+# Dependencias de execucao (pipeline + Streamlit). Lido tambem pelo Streamlit Cloud.
+requests>=2.32
+pandas>=2.2
+SQLAlchemy>=2.0
+psycopg2-binary>=2.9
+python-dotenv>=1.0
+streamlit>=1.40
+plotly>=5.24

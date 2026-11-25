@@ -221,3 +221,36 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# =============================================================================
+# Radar de Expansao: regras do projeto (alem do modelo Python do GitHub acima)
+# =============================================================================
+
+# Segredos: so o .env.example vai para o Git
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Dados locais e exportacoes (o dado mora no Neon)
+data/
+*.csv
+*.xlsx
+*.parquet
+*.dump
+*.log
+logs/
+
+# n8n local (o workflow exportado em n8n/*.json E versionado)
+.n8n/
+n8n_data/
+
+# Node (se usarem algum gerador de slides)
+node_modules/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.claude/
