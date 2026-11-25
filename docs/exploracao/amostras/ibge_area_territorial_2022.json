@@ -1,0 +1,53 @@
+[
+  {
+    "id": "6318",
+    "variavel": "Área da unidade territorial",
+    "unidade": "Quilômetros quadrados",
+    "resultados": [
+      {
+        "classificacoes": [],
+        "series": [
+          {
+            "localidade": {
+              "id": "1100015",
+              "nivel": {
+                "id": "N6",
+                "nome": "Município"
+              },
+              "nome": "Alta Floresta D'Oeste - RO"
+            },
+            "serie": {
+              "2022": "7067.127"
+            }
+          },
+          {
+            "localidade": {
+              "id": "1100023",
+              "nivel": {
+                "id": "N6",
+                "nome": "Município"
+              },
+              "nome": "Ariquemes - RO"
+            },
+            "serie": {
+              "2022": "4426.571"
+            }
+          },
+          {
+            "localidade": {
+              "id": "1100031",
+              "nivel": {
+                "id": "N6",
+                "nome": "Município"
+              },
+              "nome": "Cabixi - RO"
+            },
+            "serie": {
+              "2022": "1314.352"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

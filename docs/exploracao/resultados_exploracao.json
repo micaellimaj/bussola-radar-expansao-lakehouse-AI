@@ -1,0 +1,1140 @@
+{
+  "gerado_em": "2026-11-24T19:28:15",
+  "chamadas": [
+    {
+      "nome": "ibge_regioes",
+      "url": "https://servicodados.ibge.gov.br/api/v1/localidades/regioes",
+      "status_http": 200,
+      "segundos": 2.03,
+      "bytes_resposta": 194,
+      "erro": null
+    },
+    {
+      "nome": "ibge_estados",
+      "url": "https://servicodados.ibge.gov.br/api/v1/localidades/estados",
+      "status_http": 200,
+      "segundos": 1.83,
+      "bytes_resposta": 2446,
+      "erro": null
+    },
+    {
+      "nome": "ibge_municipios",
+      "url": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios",
+      "status_http": 200,
+      "segundos": 1.64,
+      "bytes_resposta": 2470039,
+      "erro": null
+    },
+    {
+      "nome": "ibge_metadados_6579",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/6579/metadados",
+      "status_http": 200,
+      "segundos": 1.47,
+      "bytes_resposta": 444,
+      "erro": null
+    },
+    {
+      "nome": "ibge_periodos_6579",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos",
+      "status_http": 200,
+      "segundos": 1.69,
+      "bytes_resposta": 1343,
+      "erro": null
+    },
+    {
+      "nome": "ibge_metadados_5938",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/5938/metadados",
+      "status_http": 200,
+      "segundos": 1.65,
+      "bytes_resposta": 12058,
+      "erro": null
+    },
+    {
+      "nome": "ibge_periodos_5938",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos",
+      "status_http": 200,
+      "segundos": 1.65,
+      "bytes_resposta": 1343,
+      "erro": null
+    },
+    {
+      "nome": "ibge_metadados_7060",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/7060/metadados",
+      "status_http": 200,
+      "segundos": 1.37,
+      "bytes_resposta": 32987,
+      "erro": null
+    },
+    {
+      "nome": "ibge_periodos_7060",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos",
+      "status_http": 200,
+      "segundos": 1.17,
+      "bytes_resposta": 7211,
+      "erro": null
+    },
+    {
+      "nome": "ibge_populacao_2026_todos_municipios",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2026/variaveis/9324?localidades=N6[all]",
+      "status_http": 200,
+      "segundos": 0.91,
+      "bytes_resposta": 689494,
+      "erro": null
+    },
+    {
+      "nome": "ibge_pib_2023_todos_municipios",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/2023/variaveis/37?localidades=N6[all]",
+      "status_http": 200,
+      "segundos": 1.94,
+      "bytes_resposta": 697579,
+      "erro": null
+    },
+    {
+      "nome": "ibge_populacao_brasil_todos_anos",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/all/variaveis/9324?localidades=N1[all]",
+      "status_http": 200,
+      "segundos": 1.89,
+      "bytes_resposta": 633,
+      "erro": null
+    },
+    {
+      "nome": "ibge_ipca_mensal_todos_periodos",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/all/variaveis/63?localidades=N1[all]",
+      "status_http": 200,
+      "segundos": 2.1,
+      "bytes_resposta": 1619,
+      "erro": null
+    },
+    {
+      "nome": "ibge_area_territorial_2022_todos_municipios",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/4714/periodos/2022/variaveis/6318?localidades=N6[all]",
+      "status_http": 200,
+      "segundos": 2.2,
+      "bytes_resposta": 703753,
+      "erro": null
+    },
+    {
+      "nome": "ibge_limite_todos_anos_todos_municipios",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/all/variaveis/9324?localidades=N6[all]",
+      "status_http": 500,
+      "segundos": 1.34,
+      "bytes_resposta": 52,
+      "erro": "{\"statusCode\":500,\"message\":\"Internal server error\"}"
+    },
+    {
+      "nome": "ibge_lote_todos_anos_uma_uf_mg",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/all/variaveis/9324?localidades=N6[N3[31]]",
+      "status_http": 200,
+      "segundos": 3.47,
+      "bytes_resposta": 364861,
+      "erro": null
+    },
+    {
+      "nome": "bcb_selic_meta_12m",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=24/11/2025&dataFinal=24/11/2026",
+      "status_http": 200,
+      "segundos": 1.58,
+      "bytes_resposta": 13909,
+      "erro": null
+    },
+    {
+      "nome": "bcb_selic_meta_ultimo",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json",
+      "status_http": 200,
+      "segundos": 1.96,
+      "bytes_resposta": 39,
+      "erro": null
+    },
+    {
+      "nome": "bcb_cambio_dolar_12m",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.10813/dados?formato=json&dataInicial=24/11/2025&dataFinal=24/11/2026",
+      "status_http": 200,
+      "segundos": 1.52,
+      "bytes_resposta": 9751,
+      "erro": null
+    },
+    {
+      "nome": "bcb_cambio_dolar_ultimo",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.10813/dados/ultimos/1?formato=json",
+      "status_http": 200,
+      "segundos": 1.91,
+      "bytes_resposta": 40,
+      "erro": null
+    },
+    {
+      "nome": "bcb_sem_datas",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json",
+      "status_http": 406,
+      "segundos": 1.57,
+      "bytes_resposta": 806,
+      "erro": "{\"error\":\"O sistema aceita uma janela de consulta de, no máximo, 10 anos em séries de periodicidade diária\",\"message\":\"Para acessar uma série de periodicidade diária, é necessário informar a dataInicial - parâmetro textual que representa a data de início da consulta, no formato dd/mm/aaaa. Pode-se também especificar a dataFinal (opcional) - parâmetro textual que representa a data final da consulta, no formato dd/mm/aaaa\",\"syntax\":\"Para ler os últimos 10 anos, a partir da data de hoje, a sintaxe "
+    },
+    {
+      "nome": "bcb_janela_maior_que_10_anos",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=01/01/2010&dataFinal=31/12/2025",
+      "status_http": 406,
+      "segundos": 1.63,
+      "bytes_resposta": 806,
+      "erro": "{\"error\":\"O sistema aceita uma janela de consulta de, no máximo, 10 anos em séries de periodicidade diária\",\"message\":\"Para acessar uma série de periodicidade diária, é necessário informar a dataInicial - parâmetro textual que representa a data de início da consulta, no formato dd/mm/aaaa. Pode-se também especificar a dataFinal (opcional) - parâmetro textual que representa a data final da consulta, no formato dd/mm/aaaa\",\"syntax\":\"Para ler os últimos 10 anos, a partir da data de hoje, a sintaxe "
+    },
+    {
+      "nome": "bcb_janela_10_anos_exatos",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=01/01/2016&dataFinal=31/12/2025",
+      "status_http": 200,
+      "segundos": 7.01,
+      "bytes_resposta": 137163,
+      "erro": null
+    }
+  ],
+  "achados": {
+    "localidades": {
+      "qtd_regioes": 5,
+      "qtd_estados": 27,
+      "qtd_municipios": 5571,
+      "municipios_sem_microrregiao": [
+        {
+          "id": 5101837,
+          "nome": "Boa Esperança do Norte"
+        }
+      ],
+      "qtd_municipios_sem_regiao_imediata": 0,
+      "municipios_por_uf": {
+        "AC": 22,
+        "AL": 102,
+        "AM": 62,
+        "AP": 16,
+        "BA": 417,
+        "CE": 184,
+        "DF": 1,
+        "ES": 78,
+        "GO": 246,
+        "MA": 217,
+        "MG": 853,
+        "MS": 79,
+        "MT": 142,
+        "PA": 144,
+        "PB": 223,
+        "PE": 185,
+        "PI": 224,
+        "PR": 399,
+        "RJ": 92,
+        "RN": 167,
+        "RO": 52,
+        "RR": 15,
+        "RS": 497,
+        "SC": 295,
+        "SE": 75,
+        "SP": 645,
+        "TO": 139
+      },
+      "chaves_municipio": [
+        "id",
+        "microrregiao",
+        "nome",
+        "regiao-imediata"
+      ],
+      "id_municipio_digitos": [
+        7
+      ]
+    },
+    "agregados_metadados": {
+      "populacao": {
+        "agregado": 6579,
+        "nome": "População residente estimada",
+        "periodicidade": {
+          "frequencia": "anual",
+          "inicio": 2001,
+          "fim": 2026
+        },
+        "niveis_territoriais": {
+          "Administrativo": [
+            "N1",
+            "N2",
+            "N6",
+            "N3"
+          ],
+          "Especial": [],
+          "IBGE": []
+        },
+        "variaveis": [
+          {
+            "id": 9324,
+            "nome": "População residente estimada",
+            "unidade": "Pessoas"
+          }
+        ],
+        "qtd_periodos": 22,
+        "primeiro_periodo": "2001",
+        "ultimo_periodo": "2026",
+        "periodos": [
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2008",
+          "2009",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2024",
+          "2025",
+          "2026"
+        ],
+        "anos_faltantes": [
+          2007,
+          2010,
+          2022,
+          2023
+        ]
+      },
+      "pib": {
+        "agregado": 5938,
+        "nome": "Produto interno bruto a preços correntes, impostos, líquidos de subsídios, sobre produtos a preços correntes e valor adicionado bruto a preços correntes total e por atividade econômica, e respectivas participações - Referência 2010",
+        "periodicidade": {
+          "frequencia": "anual",
+          "inicio": 2002,
+          "fim": 2023
+        },
+        "niveis_territoriais": {
+          "Administrativo": [
+            "N1",
+            "N2",
+            "N8",
+            "N9",
+            "N6",
+            "N3"
+          ],
+          "Especial": [],
+          "IBGE": []
+        },
+        "variaveis": [
+          {
+            "id": 37,
+            "nome": "Produto Interno Bruto a preços correntes",
+            "unidade": "Mil Reais"
+          },
+          {
+            "id": 553,
+            "nome": "Participação do produto interno bruto a preços correntes no produto interno bruto a preços correntes da microrregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 552,
+            "nome": "Participação do produto interno bruto a preços correntes no produto interno bruto a preços correntes da mesorregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 497,
+            "nome": "Participação do produto interno bruto a preços correntes no produto interno bruto a preços correntes da unidade da federação",
+            "unidade": "%"
+          },
+          {
+            "id": 530,
+            "nome": "Participação do produto interno bruto a preços correntes no produto interno bruto a preços correntes da grande região",
+            "unidade": "%"
+          },
+          {
+            "id": 496,
+            "nome": "Participação do produto interno bruto a preços correntes no produto interno bruto a preços correntes do Brasil",
+            "unidade": "%"
+          },
+          {
+            "id": 543,
+            "nome": "Impostos, líquidos de subsídios, sobre produtos a preços correntes",
+            "unidade": "Mil Reais"
+          },
+          {
+            "id": 571,
+            "nome": "Participação dos impostos, líquidos de subsídios, sobre produtos a preços correntes nos impostos, líquidos de subsídios, sobre produtos a preços correntes da microrregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 570,
+            "nome": "Participação dos impostos, líquidos de subsídios, sobre produtos a preços correntes nos impostos, líquidos de subsídios, sobre produtos a preços correntes da mesorregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 545,
+            "nome": "Participação dos impostos, líquidos de subsídios, sobre produtos a preços correntes nos impostos, líquidos de subsídios, sobre produtos a preços correntes da unidade da federação",
+            "unidade": "%"
+          },
+          {
+            "id": 551,
+            "nome": "Participação dos impostos, líquidos de subsídios, sobre produtos a preços correntes nos impostos, líquidos de subsídios, sobre produtos a preços correntes da grande região",
+            "unidade": "%"
+          },
+          {
+            "id": 544,
+            "nome": "Participação dos impostos, líquidos de subsídios, sobre produtos a preços correntes nos impostos, líquidos de subsídios, sobre produtos a preços correntes do Brasil",
+            "unidade": "%"
+          },
+          {
+            "id": 498,
+            "nome": "Valor adicionado bruto a preços correntes total",
+            "unidade": "Mil Reais"
+          },
+          {
+            "id": 555,
+            "nome": "Participação do valor adicionado bruto a preços correntes total no valor adicionado bruto a preços correntes total da microrregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 554,
+            "nome": "Participação do valor adicionado bruto a preços correntes total no valor adicionado bruto a preços correntes total da mesorregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 500,
+            "nome": "Participação do valor adicionado bruto a preços correntes total no valor adicionado bruto a preços correntes total da unidade da federação",
+            "unidade": "%"
+          },
+          {
+            "id": 546,
+            "nome": "Participação do valor adicionado bruto a preços correntes total no valor adicionado bruto a preços correntes total da grande região",
+            "unidade": "%"
+          },
+          {
+            "id": 499,
+            "nome": "Participação do valor adicionado bruto a preços correntes total no valor adicionado bruto a preços correntes total do Brasil",
+            "unidade": "%"
+          },
+          {
+            "id": 513,
+            "nome": "Valor adicionado bruto a preços correntes da agropecuária",
+            "unidade": "Mil Reais"
+          },
+          {
+            "id": 516,
+            "nome": "Participação do valor adicionado bruto a preços correntes da agropecuária no valor adicionado bruto a preços correntes total",
+            "unidade": "%"
+          },
+          {
+            "id": 557,
+            "nome": "Participação do valor adicionado bruto a preços correntes da agropecuária no valor adicionado bruto a preços correntes da agropecuária da microrregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 556,
+            "nome": "Participação do valor adicionado bruto a preços correntes da agropecuária no valor adicionado bruto a preços correntes da agropecuária da mesorregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 515,
+            "nome": "Participação do valor adicionado bruto a preços correntes da agropecuária no valor adicionado bruto a preços correntes da agropecuária da unidade da federação",
+            "unidade": "%"
+          },
+          {
+            "id": 547,
+            "nome": "Participação do valor adicionado bruto a preços correntes da agropecuária no valor adicionado bruto a preços correntes da agropecuária da grande região",
+            "unidade": "%"
+          },
+          {
+            "id": 514,
+            "nome": "Participação do valor adicionado bruto a preços correntes da agropecuária no valor adicionado bruto a preços correntes da agropecuária do Brasil",
+            "unidade": "%"
+          },
+          {
+            "id": 517,
+            "nome": "Valor adicionado bruto a preços correntes da indústria",
+            "unidade": "Mil Reais"
+          },
+          {
+            "id": 520,
+            "nome": "Participação do valor adicionado bruto a preços correntes da indústria no valor adicionado bruto a preços correntes total",
+            "unidade": "%"
+          },
+          {
+            "id": 559,
+            "nome": "Participação do valor adicionado bruto a preços correntes da indústria no valor adicionado bruto a preços correntes da indústria da microrregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 558,
+            "nome": "Participação do valor adicionado bruto a preços correntes da indústria no valor adicionado bruto a preços correntes da indústria da mesorregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 519,
+            "nome": "Participação do valor adicionado bruto a preços correntes da indústria no valor adicionado bruto a preços correntes da indústria da unidade da federação",
+            "unidade": "%"
+          },
+          {
+            "id": 548,
+            "nome": "Participação do valor adicionado bruto a preços correntes da indústria no valor adicionado bruto a preços correntes da indústria da grande região",
+            "unidade": "%"
+          },
+          {
+            "id": 518,
+            "nome": "Participação do valor adicionado bruto a preços correntes da indústria no valor adicionado bruto a preços correntes da indústria do Brasil",
+            "unidade": "%"
+          },
+          {
+            "id": 6575,
+            "nome": "Valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social",
+            "unidade": "Mil Reais"
+          },
+          {
+            "id": 6574,
+            "nome": "Participação do valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, no valor adicionado bruto a preços correntes total",
+            "unidade": "%"
+          },
+          {
+            "id": 6571,
+            "nome": "Participação do valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, no valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, da microrregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 6570,
+            "nome": "Participação do valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, no valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, da mesorregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 6572,
+            "nome": "Participação do valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, no valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, da unidade da federação",
+            "unidade": "%"
+          },
+          {
+            "id": 6569,
+            "nome": "Participação do valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, no valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, da grande região",
+            "unidade": "%"
+          },
+          {
+            "id": 6573,
+            "nome": "Participação do valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, no valor adicionado bruto a preços correntes dos serviços, exclusive administração, defesa, educação e saúde públicas e seguridade social, do Brasil",
+            "unidade": "%"
+          },
+          {
+            "id": 525,
+            "nome": "Valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social",
+            "unidade": "Mil Reais"
+          },
+          {
+            "id": 528,
+            "nome": "Participação do valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social no valor adicionado bruto a preços correntes total",
+            "unidade": "%"
+          },
+          {
+            "id": 563,
+            "nome": "Participação do valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social no valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social da microrregião geográfic",
+            "unidade": "%"
+          },
+          {
+            "id": 562,
+            "nome": "Participação do valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social no valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social da mesorregião geográfica",
+            "unidade": "%"
+          },
+          {
+            "id": 527,
+            "nome": "Participação do valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social no valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social da unidade da federação",
+            "unidade": "%"
+          },
+          {
+            "id": 550,
+            "nome": "Participação do valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social no valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social da grande região",
+            "unidade": "%"
+          },
+          {
+            "id": 526,
+            "nome": "Participação do valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social no valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social do Brasil",
+            "unidade": "%"
+          }
+        ],
+        "qtd_periodos": 22,
+        "primeiro_periodo": "2002",
+        "ultimo_periodo": "2023",
+        "periodos": [
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023"
+        ],
+        "anos_faltantes": []
+      },
+      "ipca_mensal": {
+        "agregado": 7060,
+        "nome": "IPCA - Variação mensal, acumulada no ano, acumulada em 12 meses e peso mensal, para o índice geral, grupos, subgrupos, itens e subitens de produtos e serviços (a partir de janeiro/2020)",
+        "periodicidade": {
+          "frequencia": "mensal",
+          "inicio": 202001,
+          "fim": 202610
+        },
+        "niveis_territoriais": {
+          "Administrativo": [
+            "N1",
+            "N6",
+            "N7"
+          ],
+          "Especial": [],
+          "IBGE": []
+        },
+        "variaveis": [
+          {
+            "id": 63,
+            "nome": "IPCA - Variação mensal",
+            "unidade": "%"
+          },
+          {
+            "id": 69,
+            "nome": "IPCA - Variação acumulada no ano",
+            "unidade": "%"
+          },
+          {
+            "id": 2265,
+            "nome": "IPCA - Variação acumulada em 12 meses",
+            "unidade": "%"
+          },
+          {
+            "id": 66,
+            "nome": "IPCA - Peso mensal",
+            "unidade": "%"
+          }
+        ],
+        "qtd_periodos": 82,
+        "primeiro_periodo": "202001",
+        "ultimo_periodo": "202610",
+        "periodos": [
+          "202001",
+          "202002",
+          "202003",
+          "202004",
+          "202005",
+          "202006",
+          "202007",
+          "202008",
+          "202009",
+          "202010",
+          "202011",
+          "202012",
+          "202101",
+          "202102",
+          "202103",
+          "202104",
+          "202105",
+          "202106",
+          "202107",
+          "202108",
+          "202109",
+          "202110",
+          "202111",
+          "202112",
+          "202201",
+          "202202",
+          "202203",
+          "202204",
+          "202205",
+          "202206",
+          "202207",
+          "202208",
+          "202209",
+          "202210",
+          "202211",
+          "202212",
+          "202301",
+          "202302",
+          "202303",
+          "202304",
+          "202305",
+          "202306",
+          "202307",
+          "202308",
+          "202309",
+          "202310",
+          "202311",
+          "202312",
+          "202401",
+          "202402",
+          "202403",
+          "202404",
+          "202405",
+          "202406",
+          "202407",
+          "202408",
+          "202409",
+          "202410",
+          "202411",
+          "202412",
+          "202501",
+          "202502",
+          "202503",
+          "202504",
+          "202505",
+          "202506",
+          "202507",
+          "202508",
+          "202509",
+          "202510",
+          "202511",
+          "202512",
+          "202601",
+          "202602",
+          "202603",
+          "202604",
+          "202605",
+          "202606",
+          "202607",
+          "202608",
+          "202609",
+          "202610"
+        ]
+      }
+    },
+    "valores_municipais": {
+      "populacao": {
+        "periodo": "2026",
+        "unidade": "Pessoas",
+        "qtd_series": 5571,
+        "qtd_valores_nao_numericos": {},
+        "exemplo_serie": {
+          "localidade": {
+            "id": "1100015",
+            "nivel": {
+              "id": "N6",
+              "nome": "Município"
+            },
+            "nome": "Alta Floresta D'Oeste - RO"
+          },
+          "serie": {
+            "2026": "22724"
+          }
+        }
+      },
+      "pib": {
+        "periodo": "2023",
+        "unidade": "Mil Reais",
+        "qtd_series": 5570,
+        "qtd_valores_nao_numericos": {},
+        "exemplo_serie": {
+          "localidade": {
+            "id": "1100015",
+            "nivel": {
+              "id": "N6",
+              "nome": "Município"
+            },
+            "nome": "Alta Floresta D'Oeste - RO"
+          },
+          "serie": {
+            "2023": "1046343"
+          }
+        }
+      }
+    },
+    "populacao_brasil_por_ano": {
+      "2001": 172385826,
+      "2002": 174632960,
+      "2003": 176871437,
+      "2004": 181569056,
+      "2005": 184184264,
+      "2006": 186770562,
+      "2008": 189605006,
+      "2009": 191480630,
+      "2011": 192379287,
+      "2012": 193904015,
+      "2013": 201032714,
+      "2014": 202768562,
+      "2015": 204450049,
+      "2016": 206081432,
+      "2017": 207660929,
+      "2018": 208494900,
+      "2019": 210147125,
+      "2020": 211755692,
+      "2021": 213317639,
+      "2024": 212583750,
+      "2025": 213421037,
+      "2026": 214211951
+    },
+    "ipca": {
+      "qtd_resultados": 1,
+      "classificacoes": [
+        {
+          "id": "315",
+          "nome": "Geral, grupo, subgrupo, item e subitem",
+          "categoria": {
+            "7169": "Índice geral"
+          }
+        }
+      ],
+      "qtd_meses": 82,
+      "ultimos_6_meses": {
+        "202605": "0.58",
+        "202606": "0.16",
+        "202607": "0.07",
+        "202608": "-0.32",
+        "202609": "0.82",
+        "202610": "0.14"
+      }
+    },
+    "area_territorial": {
+      "agregado": 4714,
+      "variavel": 6318,
+      "unidade": "Quilômetros quadrados",
+      "periodo_unico": "2022",
+      "qtd_series": 5570,
+      "qtd_valores_nao_numericos": {},
+      "menor_area_km2": 3.565,
+      "maior_area_km2": 159533.306,
+      "exemplo_serie": {
+        "localidade": {
+          "id": "1100015",
+          "nivel": {
+            "id": "N6",
+            "nome": "Município"
+          },
+          "nome": "Alta Floresta D'Oeste - RO"
+        },
+        "serie": {
+          "2022": "7067.127"
+        }
+      }
+    },
+    "limite_ibge": {
+      "pedido_grande": {
+        "nome": "ibge_limite_todos_anos_todos_municipios",
+        "url": "https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/all/variaveis/9324?localidades=N6[all]",
+        "status_http": 500,
+        "segundos": 1.34,
+        "bytes_resposta": 52,
+        "erro": "{\"statusCode\":500,\"message\":\"Internal server error\"}"
+      },
+      "lote_uma_uf_todos_anos_ok": true
+    },
+    "bcb": {
+      "selic_meta": {
+        "codigo_serie": 432,
+        "qtd_pontos_12m": 366,
+        "primeiro": {
+          "data": "24/11/2025",
+          "valor": "15.00"
+        },
+        "ultimo_no_intervalo": {
+          "data": "24/11/2026",
+          "valor": "13.75"
+        },
+        "endpoint_ultimos_1": [
+          {
+            "data": "09/12/2026",
+            "valor": "13.75"
+          }
+        ],
+        "tem_fim_de_semana": true,
+        "valores_distintos_12m": [
+          "13.75",
+          "14.00",
+          "14.25",
+          "14.50",
+          "14.75",
+          "15.00"
+        ],
+        "tipo_do_valor": "str"
+      },
+      "cambio_dolar": {
+        "codigo_serie": 10813,
+        "qtd_pontos_12m": 250,
+        "primeiro": {
+          "data": "24/11/2025",
+          "valor": "5.3942"
+        },
+        "ultimo_no_intervalo": {
+          "data": "24/11/2026",
+          "valor": "5.8567"
+        },
+        "endpoint_ultimos_1": [
+          {
+            "data": "24/11/2026",
+            "valor": "5.8567"
+          }
+        ],
+        "tem_fim_de_semana": false,
+        "valores_distintos_12m": [
+          "4.8967",
+          "4.8971",
+          "4.8993",
+          "4.9112",
+          "4.9164",
+          "4.9236",
+          "4.9268",
+          "4.9533",
+          "4.9581",
+          "4.9647",
+          "4.9689",
+          "4.9692",
+          "4.9694",
+          "4.9800",
+          "4.9803",
+          "4.9838",
+          "4.9853",
+          "4.9872",
+          "4.9880",
+          "4.9886",
+          "4.9922",
+          "4.9929",
+          "4.9979",
+          "5.0001",
+          "5.0066",
+          "5.0071",
+          "5.0077",
+          "5.0087",
+          "5.0090",
+          "5.0113",
+          "5.0134",
+          "5.0154",
+          "5.0205",
+          "5.0223",
+          "5.0238",
+          "5.0270",
+          "5.0295",
+          "5.0297",
+          "5.0371",
+          "5.0372",
+          "5.0377",
+          "5.0409",
+          "5.0424",
+          "5.0435",
+          "5.0511",
+          "5.0515",
+          "5.0558",
+          "5.0563",
+          "5.0573",
+          "5.0632",
+          "5.0635",
+          "5.0648",
+          "5.0660",
+          "5.0717",
+          "5.0721",
+          "5.0733",
+          "5.0736",
+          "5.0767",
+          "5.0774",
+          "5.0801",
+          "5.0815",
+          "5.0820",
+          "5.0821",
+          "5.0850",
+          "5.0888",
+          "5.0893",
+          "5.0902",
+          "5.0912",
+          "5.0956",
+          "5.0957",
+          "5.0969",
+          "5.0973",
+          "5.0998",
+          "5.1011",
+          "5.1047",
+          "5.1082",
+          "5.1111",
+          "5.1143",
+          "5.1148",
+          "5.1155",
+          "5.1170",
+          "5.1171",
+          "5.1177",
+          "5.1211",
+          "5.1238",
+          "5.1247",
+          "5.1267",
+          "5.1279",
+          "5.1323",
+          "5.1376",
+          "5.1389",
+          "5.1408",
+          "5.1434",
+          "5.1436",
+          "5.1452",
+          "5.1472",
+          "5.1484",
+          "5.1489",
+          "5.1506",
+          "5.1515",
+          "5.1520",
+          "5.1526",
+          "5.1546",
+          "5.1564",
+          "5.1569",
+          "5.1590",
+          "5.1598",
+          "5.1600",
+          "5.1607",
+          "5.1616",
+          "5.1619",
+          "5.1629",
+          "5.1632",
+          "5.1637",
+          "5.1649",
+          "5.1664",
+          "5.1668",
+          "5.1676",
+          "5.1687",
+          "5.1689",
+          "5.1690",
+          "5.1708",
+          "5.1711",
+          "5.1737",
+          "5.1757",
+          "5.1760",
+          "5.1789",
+          "5.1803",
+          "5.1810",
+          "5.1830",
+          "5.1832",
+          "5.1853",
+          "5.1856",
+          "5.1886",
+          "5.1937",
+          "5.1939",
+          "5.1944",
+          "5.1950",
+          "5.1985",
+          "5.1995",
+          "5.1999",
+          "5.2000",
+          "5.2008",
+          "5.2015",
+          "5.2016",
+          "5.2037",
+          "5.2045",
+          "5.2073",
+          "5.2085",
+          "5.2092",
+          "5.2106",
+          "5.2126",
+          "5.2133",
+          "5.2188",
+          "5.2198",
+          "5.2230",
+          "5.2232",
+          "5.2250",
+          "5.2269",
+          "5.2282",
+          "5.2295",
+          "5.2302",
+          "5.2335",
+          "5.2343",
+          "5.2347",
+          "5.2353",
+          "5.2370",
+          "5.2386",
+          "5.2434",
+          "5.2441",
+          "5.2535",
+          "5.2574",
+          "5.2581",
+          "5.2593",
+          "5.2641",
+          "5.2754",
+          "5.2793",
+          "5.2864",
+          "5.2872",
+          "5.2946",
+          "5.3108",
+          "5.3112",
+          "5.3332",
+          "5.3340",
+          "5.3362",
+          "5.3399",
+          "5.3414",
+          "5.3459",
+          "5.3463",
+          "5.3484",
+          "5.3647",
+          "5.3688",
+          "5.3701",
+          "5.3738",
+          "5.3754",
+          "5.3758",
+          "5.3784",
+          "5.3789",
+          "5.3791",
+          "5.3792",
+          "5.3835",
+          "5.3840",
+          "5.3854",
+          "5.3874",
+          "5.3923",
+          "5.3942",
+          "5.4005",
+          "5.4206",
+          "5.4231",
+          "5.4243",
+          "5.4345",
+          "5.4366",
+          "5.4499",
+          "5.4564",
+          "5.4615",
+          "5.4650",
+          "5.4772",
+          "5.4929",
+          "5.4998",
+          "5.5007",
+          "5.5018",
+          "5.5087",
+          "5.5140",
+          "5.5154",
+          "5.5277",
+          "5.5342",
+          "5.5383",
+          "5.5407",
+          "5.5600",
+          "5.5637",
+          "5.5733",
+          "5.5834",
+          "5.6137",
+          "5.6512",
+          "5.7318",
+          "5.7845",
+          "5.8096",
+          "5.8567",
+          "5.8883",
+          "5.9702"
+        ],
+        "tipo_do_valor": "str"
+      },
+      "janela_10_anos_exatos_ok": true,
+      "erros_limite": [
+        {
+          "nome": "bcb_sem_datas",
+          "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json",
+          "status_http": 406,
+          "segundos": 1.57,
+          "bytes_resposta": 806,
+          "erro": "{\"error\":\"O sistema aceita uma janela de consulta de, no máximo, 10 anos em séries de periodicidade diária\",\"message\":\"Para acessar uma série de periodicidade diária, é necessário informar a dataInicial - parâmetro textual que representa a data de início da consulta, no formato dd/mm/aaaa. Pode-se também especificar a dataFinal (opcional) - parâmetro textual que representa a data final da consulta, no formato dd/mm/aaaa\",\"syntax\":\"Para ler os últimos 10 anos, a partir da data de hoje, a sintaxe "
+        },
+        {
+          "nome": "bcb_janela_maior_que_10_anos",
+          "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=01/01/2010&dataFinal=31/12/2025",
+          "status_http": 406,
+          "segundos": 1.63,
+          "bytes_resposta": 806,
+          "erro": "{\"error\":\"O sistema aceita uma janela de consulta de, no máximo, 10 anos em séries de periodicidade diária\",\"message\":\"Para acessar uma série de periodicidade diária, é necessário informar a dataInicial - parâmetro textual que representa a data de início da consulta, no formato dd/mm/aaaa. Pode-se também especificar a dataFinal (opcional) - parâmetro textual que representa a data final da consulta, no formato dd/mm/aaaa\",\"syntax\":\"Para ler os últimos 10 anos, a partir da data de hoje, a sintaxe "
+        }
+      ]
+    }
+  }
+}
