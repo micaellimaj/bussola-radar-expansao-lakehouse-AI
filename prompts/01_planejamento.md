@@ -70,8 +70,9 @@ limitação foi registrada no prd §7, em vez de esconder o problema.
 **Revisão do squad (reunião de 24/11):**
 
 - [x] Cliente escolhido: **academias**. A versão de farmácias foi descartada.
-- [ ] Pesos aprovados ou alterados? (revisão até qui 26/11)
-- [ ] O corte em 100 mil habitantes faz sentido? (revisão até qui 26/11)
+- [ ] Pesos aprovados ou alterados? (revisão até sáb 28/11, decisão na reunião de 30/11)
+- [ ] O corte em 100 mil habitantes faz sentido? (revisão até sáb 28/11, decisão na reunião
+  de 30/11)
 
 ## 3. Troca do Supabase pelo Neon e subida para o repositório do squad
 
@@ -117,3 +118,34 @@ limitação foi registrada no prd §7, em vez de esconder o problema.
   agents.md passou a documentar o padrão. O SQL da bronze é código, e o enunciado diz que
   a Etapa 1 vem "antes de qualquer código". Por isso ele foi para
   `feature/Etapa-3-Camada-Bronze`.
+
+## 4. Organização semanal no lugar do cronograma
+
+- **Quem:** Marlon Vargas
+- **Data:** 25/11/2026
+- **Ferramenta:** Claude Code (VS Code)
+- **Contexto dado à IA:** a mensagem que o Marlon mandou ao squad depois de abrir os PRs.
+
+### Prompt
+
+> Deixei a mensagem assim, pois não vamos seguir o cronograma criado. Vamos nos organizando
+> semanalmente em reunião nas segundas-feiras, às 21:00. [...] Atualize o que foi feito nas
+> branches.
+
+### O que a IA entregou
+
+- `docs/cronograma.md` reescrito como **organização do squad**: prazo final, reunião de
+  segunda às 21h, pendências da semana, frentes como sugestão, combinados, decisões e riscos.
+- Referências ao cronograma antigo tiradas do spec, do agents.md e do README (que marcava cada
+  etapa com uma semana).
+
+### O que precisamos ajustar
+
+- **O cronograma de 4 semanas foi descartado pelo squad.** A IA tinha proposto 2 etapas por
+  semana com marcos de domingo. O squad preferiu planejar semana a semana, na reunião de
+  segunda. Ficou o que continua útil: o prazo final, os riscos técnicos e as decisões já
+  tomadas.
+- **As frentes por pessoa viraram sugestão** para a reunião de 30/11, em vez de tarefa
+  com data.
+- **Os commits entraram em cima das branches já enviadas**, sem reescrever o histórico,
+  porque os PRs já estavam abertos.
