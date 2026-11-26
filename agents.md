@@ -36,7 +36,7 @@ dos dois vale.
 | `src/pipeline.py` | Ponto de entrada único, chamado à mão ou pelo n8n |
 | `n8n/` | Workflow exportado (`.json`) |
 | `tests/` | pytest. Usa as amostras de `docs/exploracao/amostras/`, sem rede e sem banco. |
-| `docs/` | Exploração, cronograma, prints e diagramas |
+| `docs/` | Exploração, organização do squad (`cronograma.md`), prints e diagramas |
 | `prompts/` | Registro dos prompts usados, por etapa |
 
 ## Convenções de nomes

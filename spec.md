@@ -357,7 +357,7 @@ localidades. Rodar duas vezes seguidas **não pode duplicar nada** (idempotênci
 montado no contêiner e Python instalado na imagem. A credencial Postgres do n8n usa a
 conexão **direta** do Neon, banco `neondb`, com SSL `require`.
 
-> ⚠️ **A verificar na semana 1:** no n8n 2.x o nó *Execute Command* vem desabilitado por
+> ⚠️ **A verificar logo no início, antes da Etapa 6:** no n8n 2.x o nó *Execute Command* vem desabilitado por
 > padrão (`NODES_EXCLUDE`). O plano B é fazer a ingestão pelos nós HTTP Request + Postgres e
 > chamar a transformação por um endpoint ou por SQL.
 
