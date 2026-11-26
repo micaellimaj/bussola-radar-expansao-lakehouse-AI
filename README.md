@@ -46,14 +46,15 @@ Detalhes no
 |---|---|---|
 | 1. Planejamento com IA | 🟡 Rascunho pronto, em revisão pelo squad | [prd.md](prd.md) · [spec.md](spec.md) · [agents.md](agents.md) |
 | 2. Exploração das APIs | ✅ Feita (24/11) | [docs/exploracao_apis.md](docs/exploracao_apis.md) |
-| 3. Camada bronze | ⏳ S2 (30/11–06/12) | branch `feature/Etapa-3-Camada-Bronze` |
-| 4. Camada silver | ⏳ S2 | — |
-| 5. Camada gold | ⏳ S3 (07/12–13/12) | [config/ranking.toml](config/ranking.toml) |
-| 6. Automação n8n | ⏳ S3 | — |
-| 7. Dashboard Streamlit | ⏳ S4 (14/12–20/12) | — |
+| 3. Camada bronze | ⏳ Pendente | branch `feature/Etapa-3-Camada-Bronze` |
+| 4. Camada silver | ⏳ Pendente | — |
+| 5. Camada gold | ⏳ Pendente | [config/ranking.toml](config/ranking.toml) |
+| 6. Automação n8n | ⏳ Pendente | — |
+| 7. Dashboard Streamlit | ⏳ Pendente | — |
 | 8. GitHub e README | 🔁 Contínua | este arquivo |
 
-Cronograma completo e divisão do squad: [docs/cronograma.md](docs/cronograma.md).
+O squad se organiza numa reunião toda segunda às 21h. Prazo, pendências da semana, decisões e
+riscos: [docs/cronograma.md](docs/cronograma.md).
 
 ## Como rodar (até a Etapa 2)
 
