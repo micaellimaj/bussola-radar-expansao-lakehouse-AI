@@ -70,7 +70,9 @@ daquela data.
 Selic e dólar começam em 2019 para que a variação em 12 meses já exista em janeiro de 2020,
 o primeiro mês do IPCA na tabela 7060.
 
-**Carga completa ≈ 71 chamadas, 2 a 3 minutos e ≈ 40 MB de JSON na bronze.**
+**Carga completa: 71 chamadas, cerca de 1 minuto, 32 MB de JSON e cerca de 8 MB em disco
+na bronze** (o Postgres comprime o `jsonb`). Medido na primeira carga, na branch `dev`, em
+29/11/2026. O BCB às vezes leva cerca de 20 s por chamada, e aí a carga passa de 5 minutos.
 
 ### 2.3 Como lidamos com os limites das APIs
 
@@ -400,6 +402,7 @@ src/
 ├── exploracao/
 │   └── explorar_apis.py      # Etapa 2 (pronto)
 ├── ingestao/
+│   ├── tipos.py              # RespostaColetada (o que vira uma linha da bronze)
 │   ├── http.py               # GET com timeout e retentativa
 │   ├── ibge.py               # localidades + agregados em lotes
 │   ├── bcb.py                # séries em janelas anuais
@@ -420,7 +423,7 @@ tests/                        # pytest com as amostras de docs/exploracao/amostr
 | Ingestão | `requests` |
 | Transformação | `pandas` + SQL |
 | Banco | Neon (PostgreSQL serverless), banco `neondb`, schemas `bronze`, `silver`, `gold` |
-| Acesso ao banco | SQLAlchemy 2 + `psycopg2-binary` |
+| Acesso ao banco | SQLAlchemy 2 + `psycopg2-binary`. O SQLAlchemy 2.1 assume o driver `psycopg` (v3) para `postgresql://`, por isso o `src/db.py` troca o prefixo para `postgresql+psycopg2://` |
 | Automação | n8n (Docker) |
 | Dashboard | Streamlit + Plotly, publicado no Streamlit Cloud |
 | Qualidade | Ruff, mypy `--strict`, pytest |
@@ -463,14 +466,18 @@ streamlit run src/app/streamlit_app.py
 - **Neon Auth** (a aba de autenticação do console) **não é usado**: o dashboard é público e
   só lê a gold.
 - **Plano gratuito:** 0,5 GB de armazenamento por projeto. A bronze completa ocupa cerca de
-  40 MB.
+  8 MB em disco por carga completa.
 
 ## 10. Testes e qualidade
 
 - **Unitários (pytest)**, com as amostras de `docs/exploracao/amostras/`, sem chamar API nem
   banco: achatar JSON do IBGE, converter `...` para nulo, converter data do BCB, cálculo do
   crescimento anual, densidade, percentil e nota final.
-- **Checagens de dados** (§4.1, item 8) rodam dentro do pipeline.
+- **Integração com o banco** (`tests/test_bronze.py`): só roda com `RODAR_INTEGRACAO=1` e
+  usa a branch `dev` do Neon. Cada teste roda dentro de uma transação desfeita no fim, então
+  nada fica gravado na bronze. O rollback não devolve os números da sequência, então os
+  `id_resposta` pulam alguns valores depois dos testes.
+- **Checagens de dados** (§4.1, item 9) rodam dentro do pipeline.
 - **Conferência cruzada:** o `ipca_12m_pct` calculado deve bater com a variável 2265 do IBGE
   (IPCA acumulado em 12 meses) com tolerância de 0,01 p.p.
 - Antes de abrir PR: `ruff check .`, `ruff format --check .`, `mypy src`, `pytest -q`.
