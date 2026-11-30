@@ -1,0 +1,7 @@
+# Dependencias de desenvolvimento: qualidade e testes.
+-r requirements.txt
+ruff>=0.8
+mypy>=1.13
+pytest>=8.3
+types-requests
+pandas-stubs

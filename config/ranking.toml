@@ -1,0 +1,35 @@
+# Criterios do ranking de expansao.
+# Fonte de verdade da regra: prd.md, secao 4. Mudou aqui? Mude o prd.md no mesmo PR.
+
+versao_criterios = "academias-v1"
+
+[cliente]
+vertical = "academias"
+descricao = "Rede de academias de mensalidade acessivel"
+unidades_planejadas = 5
+
+[elegibilidade]
+# Populacao estimada do ano mais recente, em habitantes (limite inclusivo).
+# Sem teto: capital comporta varias unidades da mesma rede.
+populacao_min = 100_000
+
+[janelas]
+# Estimativas de populacao anteriores ao Censo 2022 tem outra base: nao misturar.
+ano_base_crescimento_populacao = 2024
+# 2019 evita usar 2020 (pandemia) como base do crescimento do PIB.
+ano_base_crescimento_pib = 2019
+# Area territorial: periodo unico do agregado 4714 (Censo 2022).
+ano_area_territorial = 2022
+
+# Pesos da nota final. A soma precisa dar 1.0 (o codigo valida).
+[pesos]
+poder_compra = 0.35     # PIB per capita
+mercado = 0.25          # populacao
+densidade = 0.15        # populacao recente / area (hab/km2)
+crescimento = 0.15      # crescimento anual da populacao desde o ano base
+dinamismo = 0.10        # crescimento real do PIB (descontado o IPCA)
+
+# Sinal do momento economico (prd.md, secao 4.3).
+[momento]
+ipca_12m_teto_pct = 4.5
+cambio_var_12m_max_pct = 5.0
