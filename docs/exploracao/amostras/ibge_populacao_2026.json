@@ -1,0 +1,53 @@
+[
+  {
+    "id": "9324",
+    "variavel": "População residente estimada",
+    "unidade": "Pessoas",
+    "resultados": [
+      {
+        "classificacoes": [],
+        "series": [
+          {
+            "localidade": {
+              "id": "1100015",
+              "nivel": {
+                "id": "N6",
+                "nome": "Município"
+              },
+              "nome": "Alta Floresta D'Oeste - RO"
+            },
+            "serie": {
+              "2026": "22724"
+            }
+          },
+          {
+            "localidade": {
+              "id": "1100023",
+              "nivel": {
+                "id": "N6",
+                "nome": "Município"
+              },
+              "nome": "Ariquemes - RO"
+            },
+            "serie": {
+              "2026": "109731"
+            }
+          },
+          {
+            "localidade": {
+              "id": "1100031",
+              "nivel": {
+                "id": "N6",
+                "nome": "Município"
+              },
+              "nome": "Cabixi - RO"
+            },
+            "serie": {
+              "2026": "5640"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
