@@ -1,10 +1,13 @@
 """Ponto de entrada do pipeline, chamado a mao ou pelo n8n.
 
 Uso (a partir da raiz do repositorio):
-    python -m src.pipeline --modo completo
-    python -m src.pipeline --modo incremental --origem n8n   (ainda nao implementado)
+    python -m src.pipeline --modo completo                    # APIs -> bronze -> silver
+    python -m src.pipeline --modo completo --etapas silver    # so bronze -> silver
+    python -m src.pipeline --modo incremental --etapas silver # silver so com o que e novo
 
-Por enquanto (Etapa 3) o pipeline faz so a ingestao: APIs -> bronze.
+--modo na silver: "completo" reprocessa toda a bronze; "incremental" le so as respostas
+depois da marca d'agua (silver.controle_carga). A ingestao incremental (bronze) ainda nao
+esta implementada (previsto para a S3).
 """
 
 from __future__ import annotations
@@ -23,8 +26,11 @@ from src.config import carregar_ranking, obter_nivel_log
 from src.db import criar_engine
 from src.ingestao import bcb, bronze, http, ibge
 from src.ingestao.tipos import RespostaColetada
+from src.transformacao.silver import carregar_silver
 
 logger = logging.getLogger("pipeline")
+
+ETAPAS = ("bronze", "silver")
 
 
 def coletar_tudo(
@@ -114,6 +120,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Pipeline do Radar de Expansao")
     parser.add_argument("--modo", choices=bronze.MODOS, required=True)
     parser.add_argument("--origem", choices=bronze.ORIGENS, default="manual")
+    parser.add_argument(
+        "--etapas",
+        nargs="+",
+        choices=ETAPAS,
+        default=list(ETAPAS),
+        help="etapas a rodar, na ordem do lakehouse (padrao: todas)",
+    )
     args = parser.parse_args(argv)
 
     logging.basicConfig(
@@ -121,11 +134,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
-    if args.modo == "incremental":
-        logger.error("modo incremental ainda nao implementado (previsto para a S3)")
+    if args.modo == "incremental" and "bronze" in args.etapas:
+        logger.error("ingestao incremental ainda nao implementada (previsto para a S3)")
         return 2
 
-    executar_carga_completa(criar_engine(), args.origem)
+    engine = criar_engine()
+    if "bronze" in args.etapas:
+        executar_carga_completa(engine, args.origem)
+    if "silver" in args.etapas:
+        carregar_silver(engine, completo=args.modo == "completo")
     return 0
 
 
