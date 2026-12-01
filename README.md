@@ -46,7 +46,7 @@ Detalhes no
 |---|---|---|
 | 1. Planejamento com IA | 🟡 Rascunho pronto, em revisão pelo squad | [prd.md](prd.md) · [spec.md](spec.md) · [agents.md](agents.md) |
 | 2. Exploração das APIs | ✅ Feita (24/11) | [docs/exploracao_apis.md](docs/exploracao_apis.md) |
-| 3. Camada bronze | 🟡 Carga completa feita na `dev` (29/11): falta a revisão do PR e a carga na `production`. O modo incremental está previsto para a S3. | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
+| 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental está previsto para a S3. | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
 | 4. Camada silver | ⏳ Pendente | — |
 | 5. Camada gold | ⏳ Pendente | [config/ranking.toml](config/ranking.toml) |
 | 6. Automação n8n | ⏳ Pendente | — |
@@ -77,14 +77,14 @@ python -m src.exploracao.explorar_apis
 ### 3. Banco e bronze (Etapa 3)
 
 1. Copie o `.env.example` para `.env` (`copy` no Windows, `cp` no Linux/Mac).
-2. Preencha o `DATABASE_URL` com a connection string **direta** do Neon, a do host sem
-   `-pooler`, da branch **`dev`**. Ela fica no botão *Connect* do console. O `.env` nunca
-   vai para o Git.
-3. Crie as tabelas da bronze. Abra o arquivo
-   [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) no *SQL Editor* do Neon e execute,
-   ou rode `psql "%DATABASE_URL%" -f sql/01_schemas_bronze.sql`. O script pode rodar mais de
-   uma vez.
-4. Faça a carga completa das APIs para a bronze. São 71 chamadas e leva cerca de 1 minuto:
+2. Preencha `DATABASE_URL_DEV` e `DATABASE_URL_PRODUCTION` com as connection strings
+   **diretas** (host sem `-pooler`) de cada branch. Elas ficam no botão *Connect* do
+   console. Deixe `DATABASE_URL=${DATABASE_URL_DEV}`: o pipeline e os testes rodam na
+   **`dev`**. O `.env` nunca vai para o Git.
+3. As tabelas da bronze já existem nas duas branches. Num projeto Neon novo, crie-as com
+   [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) pelo *SQL Editor* ou com o `psql`.
+   O script pode rodar mais de uma vez.
+4. Para testar a carga completa das APIs para a bronze (71 chamadas, cerca de 1 minuto):
 
    ```bash
    python -m src.pipeline --modo completo
