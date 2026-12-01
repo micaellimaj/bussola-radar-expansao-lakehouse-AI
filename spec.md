@@ -455,11 +455,20 @@ streamlit run src/app/streamlit_app.py
 | **Pooled** (`DATABASE_URL_APP`) | Streamlit: muitas conexões curtas | `ep-…-pooler.<regiao>.aws.neon.tech` |
 
 - As duas exigem `?sslmode=require` no fim da URL.
-- O formato `postgresql://…` serve para o `psql` e para o SQLAlchemy, que usa o `psycopg2`
-  por padrão.
-- **Branches:** a `production` recebe a carga do n8n e alimenta o Streamlit. Para
-  desenvolver e testar, use a branch `dev`, criada a partir da `production`: ela nasce com
-  uma cópia do banco na hora. Estragou? *Reset from parent* e recomeça.
+- O formato `postgresql://…` serve para o `psql` e para o SQLAlchemy. O `src/db.py` força o
+  driver `psycopg2` (ver §9).
+- **Branches:** a `production` (a branch *Default* do projeto) recebe a carga do n8n e
+  alimenta o Streamlit. Para desenvolver e testar, use a branch `dev`, criada a partir da
+  `production`: ela nasce com uma cópia do banco na hora. Estragou? *Reset from parent* e
+  recomeça.
+- **No `.env`, cada branch tem a sua variável** (`DATABASE_URL_DEV` e
+  `DATABASE_URL_PRODUCTION`). O código lê só o `DATABASE_URL`, que aponta para a dev:
+  `DATABASE_URL=${DATABASE_URL_DEV}`. Para a carga oficial, troque `DEV` por `PRODUCTION`
+  e depois volte.
+- **Confira a branch antes de gravar.** O nome do projeto (`withered-band-…`) aparece no
+  console e engana. A branch certa se confirma pelo SQL:
+  `show neon.branch_id;` (a `production` é `br-aged-frost-…` e a `dev` é
+  `br-raspy-darkness-…`).
 - **O compute dorme** depois de cerca de 5 minutos sem uso no plano gratuito. A primeira
   consulta depois disso demora um pouco mais, e o `st.cache_data` esconde isso de quem usa
   o dashboard.

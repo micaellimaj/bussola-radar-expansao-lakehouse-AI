@@ -85,3 +85,38 @@
 - **Os `id_resposta` começam em 16**, porque os testes com rollback consumiram números da
   sequência. Não afeta a linhagem e ficou registrado no spec §10.
 - *(Heitor: acrescentar aqui o que você conferiu ou mudou na revisão.)*
+
+## Carga na production: a primeira carga já estava lá
+
+- **Quem:** Heitor Nogueira
+- **Data:** 30/11/2026
+- **Ferramenta:** Claude Code (VS Code)
+- **Contexto dado à IA:** PR #3 aceito; agents.md (regra de usar só a dev para testes).
+
+### Prompt
+
+> Bora gerar carga [na production].
+
+### O que a IA entregou
+
+- Antes de gravar, a IA guardou uma assinatura do host da conexão em uso, sem mostrar o
+  segredo. Depois que o `.env` foi trocado, ela comparou as assinaturas, viu que o host
+  continuava o mesmo e **parou sem gravar nada**.
+- Com `pg_settings` ela leu o `neon.branch_id` da conexão. Pelo console, confirmamos que essa
+  branch era a **Default (`production`)** e que tinha 1 lote. Ou seja, **a carga de 29/11,
+  que achávamos ter rodado na `dev`, rodou na `production`**, e a `dev` nem existia.
+- Com isso, a carga não foi repetida: a bronze não aceita apagar, então repetir duplicaria
+  os dados. A `dev` foi criada a partir da `production`, com uma cópia da bronze, e os 58
+  testes passaram nela.
+
+### O que precisamos ajustar
+
+- **Por que aconteceu:** na criação do `.env`, a resposta "é a dev" foi dada sem conferir.
+  O nome que aparece no console (`withered-band-…`) é do projeto, não da branch.
+- **Impacto:** nenhum dado sujo. Os testes de integração tinham rodado na `production`, mas
+  dentro de transações desfeitas, então só ficaram buracos na sequência dos `id_resposta`
+  (que começam em 16).
+- **Para não repetir:**
+  - o `.env` passou a ter `DATABASE_URL_DEV` e `DATABASE_URL_PRODUCTION`, e o
+    `DATABASE_URL` aponta para a dev por referência (`${DATABASE_URL_DEV}`);
+  - o spec §9.1 ensina a conferir a branch com `show neon.branch_id;`.
