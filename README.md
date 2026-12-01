@@ -46,7 +46,7 @@ Detalhes no
 |---|---|---|
 | 1. Planejamento com IA | 🟡 Rascunho pronto, em revisão pelo squad | [prd.md](prd.md) · [spec.md](spec.md) · [agents.md](agents.md) |
 | 2. Exploração das APIs | ✅ Feita (24/11) | [docs/exploracao_apis.md](docs/exploracao_apis.md) |
-| 3. Camada bronze | ⏳ Pendente | branch `feature/Etapa-3-Camada-Bronze` |
+| 3. Camada bronze | 🟡 Carga completa feita na `dev` (29/11): falta a revisão do PR e a carga na `production`. O modo incremental está previsto para a S3. | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
 | 4. Camada silver | ⏳ Pendente | — |
 | 5. Camada gold | ⏳ Pendente | [config/ranking.toml](config/ranking.toml) |
 | 6. Automação n8n | ⏳ Pendente | — |
@@ -56,19 +56,69 @@ Detalhes no
 O squad se organiza numa reunião toda segunda às 21h. Prazo, pendências da semana, decisões e
 riscos: [docs/cronograma.md](docs/cronograma.md).
 
-## Como rodar (até a Etapa 2)
+## Como rodar (até a Etapa 3)
+
+### 1. Ambiente
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate               # Linux/Mac: source .venv/bin/activate
 pip install -r requirements-dev.txt
+```
 
+### 2. Exploração das APIs (Etapa 2)
+
+Não precisa de banco nem de chave.
+
+```bash
 python -m src.exploracao.explorar_apis
 ```
 
-A exploração não precisa de banco nem de chave. As instruções completas (Neon,
-pipeline e Streamlit) entram aqui conforme as etapas ficam prontas; a versão técnica está
-no [spec.md §9](spec.md#9-stack-e-como-rodar).
+### 3. Banco e bronze (Etapa 3)
+
+1. Copie o `.env.example` para `.env` (`copy` no Windows, `cp` no Linux/Mac).
+2. Preencha o `DATABASE_URL` com a connection string **direta** do Neon, a do host sem
+   `-pooler`, da branch **`dev`**. Ela fica no botão *Connect* do console. O `.env` nunca
+   vai para o Git.
+3. Crie as tabelas da bronze. Abra o arquivo
+   [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) no *SQL Editor* do Neon e execute,
+   ou rode `psql "%DATABASE_URL%" -f sql/01_schemas_bronze.sql`. O script pode rodar mais de
+   uma vez.
+4. Faça a carga completa das APIs para a bronze. São 71 chamadas e leva cerca de 1 minuto:
+
+   ```bash
+   python -m src.pipeline --modo completo
+   ```
+
+5. Confira o resultado no Neon:
+
+   ```sql
+   select status, qtd_chamadas, finalizado_em - iniciado_em as duracao
+   from bronze.lote_ingestao order by iniciado_em desc limit 1;
+   ```
+
+A bronze guarda o JSON de cada resposta exatamente como veio e não aceita `UPDATE`,
+`DELETE` nem `TRUNCATE`. A versão técnica está no
+[spec.md §9](spec.md#9-stack-e-como-rodar).
+
+### 4. Testes e qualidade
+
+```bash
+ruff check .
+ruff format --check .
+mypy src
+pytest -q
+```
+
+O `pytest -q` usa as amostras de `docs/exploracao/amostras/` e não acessa rede nem banco.
+Os testes de gravação na bronze usam a branch `dev` e só rodam se você pedir:
+
+```bash
+$env:RODAR_INTEGRACAO="1"; pytest -q     # Windows (PowerShell)
+RODAR_INTEGRACAO=1 pytest -q             # Linux/Mac
+```
+
+Esses testes rodam dentro de uma transação desfeita no fim, então nada fica gravado.
 
 ## Como usamos IA neste projeto
 
