@@ -47,7 +47,7 @@ Detalhes no
 | 1. Planejamento com IA | 🟡 Rascunho pronto, em revisão pelo squad | [prd.md](prd.md) · [spec.md](spec.md) · [agents.md](agents.md) |
 | 2. Exploração das APIs | ✅ Feita (24/11) | [docs/exploracao_apis.md](docs/exploracao_apis.md) |
 | 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental está previsto para a S3. | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
-| 4. Camada silver | ⏳ Pendente | — |
+| 4. Camada silver | 🟡 Carregada na `dev` (30/11): 5.571 municípios, 250.672 fatos municipais e 4.958 macro, com as checagens passando. Faltam o PR e a carga na `production`. | [sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py) |
 | 5. Camada gold | ⏳ Pendente | [config/ranking.toml](config/ranking.toml) |
 | 6. Automação n8n | ⏳ Pendente | — |
 | 7. Dashboard Streamlit | ⏳ Pendente | — |
@@ -56,7 +56,7 @@ Detalhes no
 O squad se organiza numa reunião toda segunda às 21h. Prazo, pendências da semana, decisões e
 riscos: [docs/cronograma.md](docs/cronograma.md).
 
-## Como rodar (até a Etapa 3)
+## Como rodar (até a Etapa 4)
 
 ### 1. Ambiente
 
@@ -84,7 +84,7 @@ python -m src.exploracao.explorar_apis
 3. As tabelas da bronze já existem nas duas branches. Num projeto Neon novo, crie-as com
    [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) pelo *SQL Editor* ou com o `psql`.
    O script pode rodar mais de uma vez.
-4. Para testar a carga completa das APIs para a bronze (71 chamadas, cerca de 1 minuto):
+4. Para testar a carga completa, das APIs até a silver (71 chamadas e cerca de 1 minuto):
 
    ```bash
    python -m src.pipeline --modo completo
@@ -101,7 +101,26 @@ A bronze guarda o JSON de cada resposta exatamente como veio e não aceita `UPDA
 `DELETE` nem `TRUNCATE`. A versão técnica está no
 [spec.md §9](spec.md#9-stack-e-como-rodar).
 
-### 4. Testes e qualidade
+### 4. Silver (Etapa 4)
+
+A silver transforma o JSON da bronze em modelo estrela: dimensões de região, UF, município
+e calendário, e fatos municipais (população, PIB e área) e macro (Selic, dólar e IPCA).
+
+1. Crie as tabelas com [sql/02_silver.sql](sql/02_silver.sql), pelo *SQL Editor* do Neon ou
+   com o `psql`. O script pode rodar mais de uma vez.
+2. Processe a bronze que já existe, sem chamar as APIs (leva cerca de 10 segundos):
+
+   ```bash
+   python -m src.pipeline --modo completo --etapas silver
+   ```
+
+   Com `--modo incremental`, só as respostas novas da bronze são lidas. A marca d'água
+   fica em `silver.controle_carga`.
+
+A carga roda numa transação só. Se uma checagem de qualidade falha (municípios faltando,
+fato sem município, população ≤ 0, chave duplicada), nada da silver muda.
+
+### 5. Testes e qualidade
 
 ```bash
 ruff check .
