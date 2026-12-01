@@ -3,6 +3,20 @@
 > Rascunho escrito pela IA no fim da sessão. **Heitor: revisar e completar a seção "O que
 > precisamos ajustar" com a sua leitura** antes do PR.
 
+> ⚠️ **O PIB municipal pode vir negativo.** O IBGE publica PIB a preços correntes menor que
+> zero quando o consumo intermediário de um município supera a sua produção no ano. O caso
+> encontrado é **Guamaré-RN em 2012: −19.046 mil R$**, num polo de petróleo e gás. Nos anos
+> vizinhos o valor foi 266.331 mil R$ em 2011 e 4.199 mil R$ em 2013. É dado oficial, não
+> erro de conversão.
+>
+> - **Na silver:** o valor fica como veio. A checagem de qualidade não bloqueia PIB ≤ 0 e
+>   registra um aviso no log com os casos (spec §4.1, item 9).
+> - **Na gold (Etapa 5):** quem calcular o PIB per capita ou o crescimento real do PIB
+>   precisa considerar que o PIB pode ser zero ou negativo. Exemplo: a raiz de uma razão
+>   negativa no crescimento anual não existe. Hoje isso não afeta o ranking, porque a gold
+>   usa o PIB de 2019 e o de 2023, e Guamaré tem bem menos de 100 mil habitantes. Mas a
+>   regra precisa estar no código, e não depender de sorte.
+
 ## Silver em modelo estrela a partir da bronze
 
 - **Quem:** Heitor Nogueira
