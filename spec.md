@@ -182,7 +182,7 @@ longo, ou seja, "localidade + período + valor").
 | `ano` | `smallint` | |
 | `data_referencia` | `date` FK calendário | Convenção: 1º de janeiro do `ano` |
 | `indicador` | `text` | `populacao`, `pib` ou `area_km2` |
-| `valor` | `numeric(20,2)` | **Nulo** quando a API mandou `...`, `..`, `-` ou `X` |
+| `valor` | `numeric(20,3)` | **Nulo** quando a API mandou `...`, `..`, `-` ou `X`. 3 casas porque a área vem com 3 decimais (ex.: 7067.127 km²) |
 | `unidade` | `text` | `pessoas`, `mil_reais` ou `km2` |
 | `id_agregado`, `id_variavel` | `integer` | 6579/9324, 5938/37 ou 4714/6318 |
 | `id_resposta_bronze` | `bigint` | Linhagem |
@@ -306,9 +306,18 @@ where r.posicao_brasil = 1;
 8. **Área só do Censo 2022.** O agregado 4714 tem um único período (2022). A área vira uma
    linha `indicador = 'area_km2'`, `ano = 2022`. O município criado em 2025 não tem área
    e fica com densidade nula.
-9. **Checagens depois da carga** (falham o pipeline se não passarem): quantidade de
-   municípios na dimensão igual à da API; nenhum fato com município fora da dimensão;
-   população e PIB maiores que zero quando não nulos; nenhuma chave duplicada.
+9. **Checagens depois da carga** (falham o pipeline se não passarem):
+   - quantidade de municípios na dimensão igual à da API;
+   - nenhum fato com município fora da dimensão;
+   - população e área maiores que zero quando não nulas;
+   - nenhuma chave duplicada.
+
+   A silver inteira roda numa transação só: se uma checagem falha, nada da silver muda.
+   **PIB menor ou igual a zero não bloqueia.** O IBGE publica PIB municipal negativo,
+   por exemplo em Guamaré-RN em 2012 (−19.046 mil R$), num polo de petróleo cujo consumo
+   intermediário superou a produção. O valor fica como veio e o pipeline registra um aviso
+   no log. Decisão de 30/11/2026, porque o dado oficial contradizia a regra anterior
+   (PIB > 0). O ranking não é afetado: a gold usa o PIB de 2019 e do ano mais recente.
 
 ### 4.2 Silver → gold
 
@@ -339,7 +348,7 @@ where r.posicao_brasil = 1;
 | IBGE área (4714) | Período único (2022) | Só na carga completa; o incremental não busca de novo |
 | IBGE agregados | `GET /periodos` comparado com os períodos já gravados na bronze (`parametros->>'periodo'`) | Só os anos ou meses que ainda não estão na bronze |
 | BCB | Maior `data` da série na silver | De `max(data) + 1` até hoje, em janelas de 1 ano |
-| Silver | `silver.controle_carga.ultimo_id_resposta` | Só as respostas da bronze com `id_resposta` maior |
+| Silver | `silver.controle_carga.ultimo_id_resposta` | Só as respostas da bronze com `id_resposta` maior. Com `--modo completo`, a marca d'água é ignorada e a bronze inteira é reprocessada (as respostas são gravadas por cima, sem duplicar). |
 | Gold | — | Sempre recalculada inteira |
 
 Se nada mudou, a execução termina com `status = sucesso` e `qtd_chamadas` só das
@@ -440,8 +449,12 @@ python -m src.exploracao.explorar_apis
 # Etapa 3: criar schemas e bronze (ou colar o arquivo no SQL Editor do Neon)
 psql "%DATABASE_URL%" -f sql/01_schemas_bronze.sql
 
-# Etapas 3 a 5
+# Etapas 3 e 4: APIs -> bronze -> silver (--etapas escolhe quais rodar)
 python -m src.pipeline --modo completo
+
+# Etapa 4: criar a silver e processar a bronze que já existe, sem chamar as APIs
+psql "%DATABASE_URL%" -f sql/02_silver.sql
+python -m src.pipeline --modo completo --etapas silver
 
 # Etapa 7
 streamlit run src/app/streamlit_app.py
