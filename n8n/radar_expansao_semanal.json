@@ -265,7 +265,7 @@
     },
     {
       "parameters": {
-        "command": "cd /opt/radar && /opt/venv/bin/python -m src.pipeline --modo incremental --origem n8n 2>&1"
+        "command": "={{ $env.RADAR_COMANDO_PIPELINE }} --modo incremental --origem n8n 2>&1"
       },
       "id": "5e6a0000-0000-4000-8000-001942688033",
       "name": "Rodar pipeline incremental",
@@ -276,7 +276,7 @@
         200
       ],
       "onError": "continueRegularOutput",
-      "notes": "Busca so o que e novo e atualiza bronze, silver e gold (spec 5). Codigo de saida diferente de zero = falha."
+      "notes": "Busca so o que e novo e atualiza bronze, silver e gold (spec 5). O inicio do comando vem de RADAR_COMANDO_PIPELINE (Docker ou Windows, ver n8n/README.md). Codigo de saida diferente de zero = falha."
     },
     {
       "parameters": {

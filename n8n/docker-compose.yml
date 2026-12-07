@@ -28,6 +28,11 @@ services:
       - N8N_PORT=5678
       - N8N_PROTOCOL=http
       - N8N_SECURE_COOKIE=false
+      # O no "Rodar pipeline incremental" le o inicio do comando desta variavel, para o
+      # mesmo workflow rodar no Docker e no Windows (n8n/iniciar_windows.ps1). O n8n 2.x
+      # bloqueia $env nos nos por padrao; false libera.
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - RADAR_COMANDO_PIPELINE=cd /opt/radar && /opt/venv/bin/python -m src.pipeline
       # Banco que o pipeline usa. dev para testar; production so na carga oficial.
       - DATABASE_URL=${DATABASE_URL_N8N:?defina DATABASE_URL_N8N no .env}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
