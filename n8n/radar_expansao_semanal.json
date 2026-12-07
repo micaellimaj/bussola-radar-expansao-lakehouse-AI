@@ -1,0 +1,597 @@
+{
+  "name": "Radar de Expansao - atualizacao semanal",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "5e6a0000-0000-4000-8000-000100957948",
+      "name": "Toda segunda 06:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "notes": "Cron 0 6 * * 1: segunda-feira as 06:00 de Brasilia (spec 6, passo 1)."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Ultimo periodo salvo de cada indicador na silver (spec 6, passo 2).\nselect\n  (select max(ano) from silver.fato_indicador_municipal\n    where indicador = 'populacao' and valor is not null) as ultimo_ano_populacao,\n  (select max(ano) from silver.fato_indicador_municipal\n    where indicador = 'pib' and valor is not null) as ultimo_ano_pib,\n  (select to_char(max(data), 'YYYYMM') from silver.fato_indicador_macro\n    where indicador = 'ipca_mensal') as ultimo_mes_ipca,\n  (select max(data)::text from silver.fato_indicador_macro\n    where indicador = 'selic_meta') as ultima_data_selic,\n  (select max(data)::text from silver.fato_indicador_macro\n    where indicador = 'cambio_dolar') as ultima_data_dolar;",
+        "options": {}
+      },
+      "id": "5e6a0000-0000-4000-8000-002613366382",
+      "name": "Ultimo periodo salvo (silver)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TROCAR_PELA_CREDENCIAL",
+          "name": "Neon - Radar de Expansao"
+        }
+      },
+      "notes": "Le o ultimo ano/mes/dia de cada indicador ja salvo no Neon."
+    },
+    {
+      "parameters": {
+        "url": "https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "5e6a0000-0000-4000-8000-003524147103",
+      "name": "IBGE populacao: periodos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "notes": "Anos disponiveis (6579)."
+    },
+    {
+      "parameters": {
+        "url": "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "5e6a0000-0000-4000-8000-001020326749",
+      "name": "IBGE PIB: periodos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "notes": "Anos disponiveis (5938)."
+    },
+    {
+      "parameters": {
+        "url": "https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "5e6a0000-0000-4000-8000-003166059370",
+      "name": "IBGE IPCA: periodos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "notes": "Meses disponiveis (7060)."
+    },
+    {
+      "parameters": {
+        "url": "=https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial={{ $now.setZone('America/Sao_Paulo').minus({days: 10}).toFormat('dd/MM/yyyy') }}&dataFinal={{ $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "5e6a0000-0000-4000-8000-003146920258",
+      "name": "BCB Selic: ultimos 10 dias",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "notes": "Serie 432."
+    },
+    {
+      "parameters": {
+        "url": "=https://api.bcb.gov.br/dados/serie/bcdata.sgs.10813/dados?formato=json&dataInicial={{ $now.setZone('America/Sao_Paulo').minus({days: 10}).toFormat('dd/MM/yyyy') }}&dataFinal={{ $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "5e6a0000-0000-4000-8000-004131727607",
+      "name": "BCB dolar: ultimos 10 dias",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        300
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "notes": "Serie 10813."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compara o ultimo periodo de cada API com o ultimo salvo na silver (spec 6, passo 4).\n// Todos os valores sao texto de tamanho fixo (AAAA, AAAAMM, AAAA-MM-DD), entao a\n// comparacao de texto da a ordem certa.\nconst banco = $('Ultimo periodo salvo (silver)').first().json;\nconst maiorPeriodo = (no) => $(no).all().map((i) => String(i.json.id)).sort().pop();\nconst maiorData = (no) =>\n  $(no)\n    .all()\n    .map((i) => String(i.json.data).split('/').reverse().join('-'))\n    .sort()\n    .pop();\n\nconst api = {\n  populacao: maiorPeriodo('IBGE populacao: periodos'),\n  pib: maiorPeriodo('IBGE PIB: periodos'),\n  ipca: maiorPeriodo('IBGE IPCA: periodos'),\n  // A janela termina hoje, entao a Selic nao traz as datas futuras do Copom.\n  selic: maiorData('BCB Selic: ultimos 10 dias'),\n  dolar: maiorData('BCB dolar: ultimos 10 dias'),\n};\nconst salvo = {\n  populacao: String(banco.ultimo_ano_populacao ?? ''),\n  pib: String(banco.ultimo_ano_pib ?? ''),\n  ipca: String(banco.ultimo_mes_ipca ?? ''),\n  selic: String(banco.ultima_data_selic ?? ''),\n  dolar: String(banco.ultima_data_dolar ?? ''),\n};\n\nconst novidades = Object.keys(api)\n  .filter((k) => api[k] > salvo[k])\n  .map((k) => `${k}: ${salvo[k] || 'nada no banco'} -> ${api[k]}`);\n\nreturn [{ json: { tem_novidade: novidades.length > 0, novidades, api, salvo } }];"
+      },
+      "id": "5e6a0000-0000-4000-8000-001372929215",
+      "name": "Comparar com o banco",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "executeOnce": true,
+      "notes": "Lista o que a API tem de mais novo que o banco."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c-novidade",
+              "leftValue": "={{ $json.tem_novidade }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5e6a0000-0000-4000-8000-000813592677",
+      "name": "Tem dado novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /opt/radar && /opt/venv/bin/python -m src.pipeline --modo incremental --origem n8n 2>&1"
+      },
+      "id": "5e6a0000-0000-4000-8000-001942688033",
+      "name": "Rodar pipeline incremental",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        200
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Busca so o que e novo e atualiza bronze, silver e gold (spec 5). Codigo de saida diferente de zero = falha."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c-exit",
+              "leftValue": "={{ $json.exitCode }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5e6a0000-0000-4000-8000-000148078920",
+      "name": "Pipeline OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O lote que o n8n acabou de rodar e o top 5 da gold (spec 6, passo 6).\nselect l.status, l.modo, l.origem_disparo, l.qtd_chamadas, l.iniciado_em, l.finalizado_em,\n       l.mensagem_erro,\n       (select string_agg(format('%s. %s-%s (%s)', posicao_brasil, nome_municipio,\n                                 sigla_uf, nota_final), ' | ' order by posicao_brasil)\n          from gold.ranking_expansao where posicao_brasil <= 5) as top5\nfrom bronze.lote_ingestao l\nwhere l.origem_disparo = 'n8n'\norder by l.iniciado_em desc\nlimit 1;",
+        "options": {}
+      },
+      "id": "5e6a0000-0000-4000-8000-000004177508",
+      "name": "Conferir lote e top 5",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2420,
+        100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TROCAR_PELA_CREDENCIAL",
+          "name": "Neon - Radar de Expansao"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c-lote",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "sucesso",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5e6a0000-0000-4000-8000-002201075110",
+      "name": "Lote com sucesso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Resumo da execucao, para o print do entregavel.\nconst lote = $input.first().json;\nconst comparacao = $('Comparar com o banco').first().json;\nreturn [{\n  json: {\n    mensagem: `Radar atualizado: lote ${lote.modo} com ${lote.qtd_chamadas} chamadas`,\n    novidades: comparacao.novidades,\n    top5: lote.top5,\n    finalizado_em: lote.finalizado_em,\n  },\n}];"
+      },
+      "id": "5e6a0000-0000-4000-8000-002452607825",
+      "name": "Resumo da execucao",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Lote {{ $json.status }}: {{ $json.mensagem_erro }}"
+      },
+      "id": "5e6a0000-0000-4000-8000-000744609769",
+      "name": "Falha no lote",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Pipeline falhou: {{ ($json.error || $json.stdout || '').toString().slice(-1500) }}"
+      },
+      "id": "5e6a0000-0000-4000-8000-001875836092",
+      "name": "Falha no pipeline",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5e6a0000-0000-4000-8000-002912049543",
+      "name": "Nada novo",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        420
+      ],
+      "notes": "Nada mais novo que o banco: fim."
+    }
+  ],
+  "connections": {
+    "Toda segunda 06:00": {
+      "main": [
+        [
+          {
+            "node": "Ultimo periodo salvo (silver)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ultimo periodo salvo (silver)": {
+      "main": [
+        [
+          {
+            "node": "IBGE populacao: periodos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IBGE populacao: periodos": {
+      "main": [
+        [
+          {
+            "node": "IBGE PIB: periodos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IBGE PIB: periodos": {
+      "main": [
+        [
+          {
+            "node": "IBGE IPCA: periodos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IBGE IPCA: periodos": {
+      "main": [
+        [
+          {
+            "node": "BCB Selic: ultimos 10 dias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BCB Selic: ultimos 10 dias": {
+      "main": [
+        [
+          {
+            "node": "BCB dolar: ultimos 10 dias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BCB dolar: ultimos 10 dias": {
+      "main": [
+        [
+          {
+            "node": "Comparar com o banco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comparar com o banco": {
+      "main": [
+        [
+          {
+            "node": "Tem dado novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem dado novo?": {
+      "main": [
+        [
+          {
+            "node": "Rodar pipeline incremental",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nada novo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rodar pipeline incremental": {
+      "main": [
+        [
+          {
+            "node": "Pipeline OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline OK?": {
+      "main": [
+        [
+          {
+            "node": "Conferir lote e top 5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir lote e top 5": {
+      "main": [
+        [
+          {
+            "node": "Lote com sucesso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lote com sucesso?": {
+      "main": [
+        [
+          {
+            "node": "Resumo da execucao",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
