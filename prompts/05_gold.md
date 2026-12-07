@@ -32,17 +32,24 @@
 
 ### O que precisamos ajustar
 
-- **Não rodou no Neon.** A máquina onde a gold foi escrita não tinha `.env`. Para conferir
-  com dado real sem tocar no banco, a IA rodou as funções de ingestão, silver e gold em
-  memória com as APIs ao vivo (01/12/2026). Os números fecharam com o prd:
+- **Primeiro em memória, depois num banco de teste.** Em 01/12 a máquina não tinha `.env`,
+  então a IA rodou ingestão, silver e gold em memória com as APIs ao vivo. Os números
+  fecharam com o prd:
   - 5.571 municípios e **338 elegíveis** (289 entre 100 e 500 mil e 49 acima de 500 mil);
   - nenhum dos 338 ficou de fora por indicador nulo;
   - top 5: **Itajaí-SC (86,8), Betim-MG (84,6), Osasco-SP (83,6), Sorocaba-SP (81,9) e
     Barueri-SP (81,7)**;
   - top 50 por região: Sudeste 29, Sul 15, Centro-Oeste 5 e Norte 1 (P6).
 
-  **Falta:** rodar `sql/03_gold.sql` e `--etapas gold` na `dev`. A silver já está na
-  `main` (PR #5); o que falta é um `.env` com a string da `dev`.
+  **07/12/2026, banco de teste.** Rodou de ponta a ponta numa branch `dev` de um banco de
+  teste com a mesma estrutura, e não no Neon do squad:
+  - os 3 arquivos de `sql/` e depois `--modo completo` (bronze, silver e gold), em 2 min 17 s;
+  - os mesmos números da simulação: 338 elegíveis, o mesmo top 5, o mesmo top 50 por
+    região e as 6 checagens da gold passando;
+  - `--etapas gold` rodado de novo deu as mesmas 5.571 / 338 / 84 linhas (idempotente);
+  - `RODAR_INTEGRACAO=1 pytest`: 145 testes passaram.
+
+  **Falta:** rodar `sql/03_gold.sql` e `--etapas gold` na `dev` do Neon do squad.
 - **Conferência do top 20 (cronograma: "algum município estranho?").** Barueri-SP,
   Araucária-PR (refinaria) e Betim-MG (refinaria e montadora) entram com PIB per capita
   acima de R$ 120 mil. É a limitação que o prd §7 já registra: PIB per capita não é renda
