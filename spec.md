@@ -214,6 +214,10 @@ de destino.
 
 ### 3.3 Gold
 
+As três tabelas estão em [sql/03_gold.sql](sql/03_gold.sql) e são calculadas por
+[src/transformacao/gold.py](src/transformacao/gold.py). Os números são guardados com as
+casas decimais do DDL: notas com 1 casa, percentuais com 3, valores em reais com 2.
+
 **`gold.indicadores_municipio`**: uma linha por município (5.571). Responde P4 e P5.
 
 | Coluna | Tipo | Regra |
@@ -338,7 +342,31 @@ where r.posicao_brasil = 1;
 5. **Densidade.** `densidade_hab_km2 = populacao do ano mais recente / area_km2 (2022)`. A
    área não muda de um ano para outro, então a densidade acompanha a população recente.
 6. **Notas e nota final:** prd.md §4.2, com pesos e limites lidos do `config/ranking.toml`.
+   - A nota de cada critério é o `percent_rank()` entre os elegíveis, em ordem crescente
+     (o maior valor leva 100). Empate leva a mesma nota.
+   - A nota final soma as notas **sem arredondar** e só então é arredondada para 1 casa,
+     com "meio para cima".
+   - A ordem segue a nota final arredondada, que é a que aparece na tela. No empate, vence
+     a maior população; persistindo, o menor `id_municipio`.
+   - `posicao_uf` e `posicao_regiao` seguem a mesma ordem dentro de cada grupo.
 7. **Sinal do momento:** prd.md §4.3.
+   - Cada teste é nulo se faltar o dado do mês ou o de 12 meses antes, e o sinal é nulo se
+     algum teste for nulo.
+   - O IPCA sai por volta do dia 10 do mês seguinte, então o mês corrente e o anterior
+     costumam ficar sem sinal. O Streamlit mostra o **último mês com sinal preenchido**.
+8. **PIB zero ou negativo** (spec §4.1, item 9). O PIB per capita fica como a conta dá,
+   negativo se for o caso. O crescimento real do PIB fica **nulo**, porque não existe raiz
+   de razão negativa. Sem esse indicador, o município não é elegível.
+9. **Elegível** = população do ano mais recente igual ou acima de
+   `elegibilidade.populacao_min` **e** os 5 indicadores das notas preenchidos. Na
+   simulação com os dados de 01/12/2026, os 338 municípios com 100 mil habitantes ou mais
+   tinham os 5 indicadores.
+10. **Checagens depois da carga** (falham o pipeline e desfazem a gold inteira):
+    - `indicadores_municipio` com a mesma quantidade de linhas da `dim_municipio`;
+    - `ranking_expansao` com todos os elegíveis, e não vazio;
+    - `posicao_brasil` de 1 a n, sem buraco;
+    - notas entre 0 e 100;
+    - `contexto_macro` sem mês faltando.
 
 ## 5. Carga de dados novos (incremental)
 
@@ -456,6 +484,10 @@ python -m src.pipeline --modo completo
 psql "%DATABASE_URL%" -f sql/02_silver.sql
 python -m src.pipeline --modo completo --etapas silver
 
+# Etapa 5: criar a gold e recalculá-la a partir da silver (cerca de 10 s)
+psql "%DATABASE_URL%" -f sql/03_gold.sql
+python -m src.pipeline --modo completo --etapas gold
+
 # Etapa 7
 streamlit run src/app/streamlit_app.py
 ```
@@ -499,7 +531,9 @@ streamlit run src/app/streamlit_app.py
   usa a branch `dev` do Neon. Cada teste roda dentro de uma transação desfeita no fim, então
   nada fica gravado na bronze. O rollback não devolve os números da sequência, então os
   `id_resposta` pulam alguns valores depois dos testes.
-- **Checagens de dados** (§4.1, item 9) rodam dentro do pipeline.
+- **Checagens de dados** (§4.1, item 9, e §4.2, item 10) rodam dentro do pipeline.
 - **Conferência cruzada:** o `ipca_12m_pct` calculado deve bater com a variável 2265 do IBGE
-  (IPCA acumulado em 12 meses) com tolerância de 0,01 p.p.
+  (IPCA acumulado em 12 meses) com tolerância de 0,01 p.p. O `tests/test_gold.py` já
+  confere o IPCA de dezembro de 2020 a 2024 contra o número oficial do ano (4,52%, 10,06%,
+  5,79%, 4,62% e 4,83%) usando a amostra da Etapa 2.
 - Antes de abrir PR: `ruff check .`, `ruff format --check .`, `mypy src`, `pytest -q`.
