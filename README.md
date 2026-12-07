@@ -46,17 +46,17 @@ Detalhes no
 |---|---|---|
 | 1. Planejamento com IA | 🟡 Rascunho pronto, em revisão pelo squad | [prd.md](prd.md) · [spec.md](spec.md) · [agents.md](agents.md) |
 | 2. Exploração das APIs | ✅ Feita (24/11) | [docs/exploracao_apis.md](docs/exploracao_apis.md) |
-| 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental está previsto para a S3. | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
+| 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental entrou na Etapa 6. | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
 | 4. Camada silver | 🟡 Carregada na `dev` (30/11): 5.571 municípios, 250.672 fatos municipais e 4.958 macro, com as checagens passando. Faltam o PR e a carga na `production`. | [sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py) |
 | 5. Camada gold | 🟡 Código e testes prontos; falta rodar na `dev` e abrir o PR. Simulada com os dados das APIs de 01/12: 338 elegíveis, e o top 5 é Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
-| 6. Automação n8n | ⏳ Pendente | — |
+| 6. Automação n8n | 🟡 Workflow, Docker e modo incremental prontos; falta subir o n8n, testar na `dev` e tirar o print. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
 | 7. Dashboard Streamlit | ⏳ Pendente | — |
 | 8. GitHub e README | 🔁 Contínua | este arquivo |
 
 O squad se organiza numa reunião toda segunda às 21h. Prazo, pendências da semana, decisões e
 riscos: [docs/cronograma.md](docs/cronograma.md).
 
-## Como rodar (até a Etapa 5)
+## Como rodar (até a Etapa 6)
 
 ### 1. Ambiente
 
@@ -150,7 +150,22 @@ Pesos, corte de população e anos-base vêm do [config/ranking.toml](config/ran
 A gold é recalculada inteira numa transação: se uma checagem falha, a versão anterior
 continua valendo.
 
-### 6. Testes e qualidade
+### 6. Automação (Etapa 6)
+
+Toda segunda às 06:00, o n8n compara o último período de cada API com o que está no banco
+e, se houver novidade, roda o pipeline **incremental**: só o que é novo entra na bronze, e a
+silver e a gold são atualizadas em seguida.
+
+Para rodar o incremental à mão:
+
+```bash
+python -m src.pipeline --modo incremental
+```
+
+Para subir o n8n no Docker, importar o workflow e ligar o agendamento, siga o
+[n8n/README.md](n8n/README.md).
+
+### 7. Testes e qualidade
 
 ```bash
 ruff check .
