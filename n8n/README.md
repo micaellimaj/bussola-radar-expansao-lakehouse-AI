@@ -20,7 +20,10 @@ flowchart LR
 
 ## O que você precisa
 
-- **Docker Desktop** rodando (a baleia verde).
+- Um dos dois jeitos de rodar o n8n. O workflow é o mesmo nos dois:
+  - **Docker Desktop** rodando (a baleia verde): opção A;
+  - **Windows sem Docker**, com Node 24 ou mais e o `.venv` do projeto: opção B. Serve
+    para máquina sem administrador ou sem virtualização.
 - O `.env` da raiz do repositório preenchido, com as duas variáveis do n8n
   (veja o [.env.example](../.env.example)):
   - `DATABASE_URL_N8N`: banco que o pipeline usa dentro do n8n. Comece com
@@ -29,6 +32,19 @@ flowchart LR
     `python -c "import secrets; print(secrets.token_hex(24))"`.
 
 ## 1. Subir o n8n
+
+O nó *Rodar pipeline incremental* não tem caminho fixo. Ele monta o comando a partir da
+variável `RADAR_COMANDO_PIPELINE`, que cada opção define do seu jeito:
+
+| Opção | `RADAR_COMANDO_PIPELINE` | Quem define |
+|---|---|---|
+| A. Docker | `cd /opt/radar && /opt/venv/bin/python -m src.pipeline` | `docker-compose.yml` |
+| B. Windows | `cd /d "<repositório>" && "<repositório>\.venv\Scripts\python.exe" -m src.pipeline` | `iniciar_windows.ps1` |
+
+O nó completa com `--modo incremental --origem n8n 2>&1`. Para o n8n 2.x deixar o nó ler
+a variável, as duas opções põem `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`.
+
+### Opção A: Docker
 
 De dentro desta pasta (`n8n/`):
 
@@ -49,6 +65,29 @@ Confira que o pipeline roda lá dentro:
 ```bash
 docker compose --env-file ../.env exec n8n /opt/venv/bin/python -m src.pipeline --help
 ```
+
+### Opção B: Windows sem Docker
+
+Uma vez, no PowerShell:
+
+```powershell
+node --version          # precisa ser 24 ou mais
+npm i -g n8n            # instala só para o seu usuário, sem administrador
+```
+
+Depois, da raiz do repositório, sempre que for usar:
+
+```powershell
+.\n8n\iniciar_windows.ps1
+```
+
+O script lê o `.env`, define as mesmas variáveis do compose e sobe o n8n em
+<http://localhost:5678>. Os dados do n8n ficam em `%USERPROFILE%\.n8n-radar`, separados
+de qualquer outro n8n da máquina. **A janela precisa ficar aberta**: fechou, o n8n para e
+o agendamento não roda.
+
+Se o PowerShell recusar o script por política de execução, rode antes, na mesma janela,
+`Set-ExecutionPolicy -Scope Process Bypass`. Isso vale só para aquela janela.
 
 ## 2. Criar a conta e a credencial
 
@@ -89,8 +128,9 @@ docker compose --env-file ../.env exec n8n /opt/venv/bin/python -m src.pipeline 
 
 Só quando o squad combinar. A `production` só recebe a carga oficial (agents.md):
 
-1. No `.env`, troque para `DATABASE_URL_N8N=${DATABASE_URL_PRODUCTION}` e recrie o
-   contêiner: `docker compose --env-file ../.env up -d`.
+1. No `.env`, troque para `DATABASE_URL_N8N=${DATABASE_URL_PRODUCTION}` e reinicie o
+   n8n: no Docker, `docker compose --env-file ../.env up -d`; no Windows, Ctrl+C e
+   `.\n8n\iniciar_windows.ps1` de novo.
 2. Troque a credencial Postgres do n8n para a branch `production`.
 3. Ative o toggle **Active** do workflow.
 4. Depois de uma execução bem-sucedida, salve o print em
@@ -99,8 +139,9 @@ Só quando o squad combinar. A `production` só recebe a carga oficial (agents.m
    `radar_expansao_semanal.json` se algo mudou na interface.
 
 O n8n roda na máquina de quem o subiu. Se o computador estiver desligado na segunda às
-06:00, a execução daquela semana não acontece. Para a entrega, basta o print de uma
-execução pelo agendamento.
+06:00, a execução daquela semana não acontece. O enunciado pede o print de uma execução
+bem-sucedida. Um print da execução disparada pelo agendamento mostra melhor que o
+workflow roda sozinho.
 
 ## Problemas conhecidos
 
@@ -109,4 +150,5 @@ execução pelo agendamento.
 | O nó *Execute Command* não aparece | O n8n 2.x vem com ele desligado | O compose já põe `NODES_EXCLUDE=[]`. Recrie o contêiner |
 | `n8n --version` falha no build com "Node.js version … is currently not supported" | O n8n subiu a versão mínima do Node (hoje, 24) | Troque `node:24` no Dockerfile pela versão pedida |
 | O BCB responde 304 sem corpo | O `/ultimos/1` da Selic faz isso com o motor HTTP do Node | O workflow já usa a janela dos últimos 10 dias com as duas datas |
+| *Rodar pipeline incremental* falha com "access to env vars denied" ou comando vazio | `RADAR_COMANDO_PIPELINE` não chegou ao n8n | Suba pelo compose ou pelo `iniciar_windows.ps1`, que definem a variável e `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` |
 | *Tem dado novo?* sempre "sim" | A credencial do n8n e o `DATABASE_URL_N8N` estão em branches diferentes | Deixe os dois na mesma branch |
