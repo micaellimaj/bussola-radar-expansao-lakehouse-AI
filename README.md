@@ -48,8 +48,8 @@ Detalhes no
 | 2. Exploração das APIs | ✅ Feita (24/11) | [docs/exploracao_apis.md](docs/exploracao_apis.md) |
 | 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental entrou na Etapa 6. | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
 | 4. Camada silver | 🟡 Carregada na `dev` (30/11): 5.571 municípios, 250.672 fatos municipais e 4.958 macro, com as checagens passando. Faltam o PR e a carga na `production`. | [sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py) |
-| 5. Camada gold | 🟡 Em revisão no PR #6. Rodada de ponta a ponta em 07/12 num banco de teste: 338 elegíveis, top 5 Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP, checagens passando. Falta rodar na `dev` do squad. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
-| 6. Automação n8n | 🟡 Em revisão no PR #7. Testado em 07/12 num banco de teste: modo incremental (4 chamadas em 24 s, só o que era novo) e workflow no n8n sem Docker, nos dois caminhos. Falta rodar na `dev` do squad e tirar o print. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
+| 5. Camada gold | 🟡 Em revisão no PR #6. Carregada na `dev` (07/12): 338 elegíveis, top 5 Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP, checagens passando. Falta a carga na `production`. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
+| 6. Automação n8n | 🟡 Em revisão no PR #7. Na `dev` (07/12): modo incremental rodado (Selic e dólar desde 30/11). O workflow roda no n8n sem Docker e já tem o print de uma execução. Falta o print da execução pelo agendamento e ligar na `production`. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
 | 7. Dashboard Streamlit | ⏳ Pendente | — |
 | 8. GitHub e README | 🔁 Contínua | este arquivo |
 
