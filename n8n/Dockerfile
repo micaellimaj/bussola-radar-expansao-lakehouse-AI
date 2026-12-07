@@ -7,7 +7,8 @@
 # O codigo NAO entra na imagem: o repositorio e montado em /opt/radar pelo compose. So as
 # dependencias (requirements.txt) sao instaladas aqui, num venv em /opt/venv.
 
-FROM node:22-bookworm-slim
+# O n8n 2.x exige Node >= 24 e se recusa a iniciar com versao menor.
+FROM node:24-bookworm-slim
 
 # Versao do n8n. "latest" acompanha a Fase 1; para fixar: --build-arg N8N_VERSION=2.x.y
 ARG N8N_VERSION=latest

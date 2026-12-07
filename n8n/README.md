@@ -107,6 +107,6 @@ execução pelo agendamento.
 | Sintoma | Causa | O que fazer |
 |---|---|---|
 | O nó *Execute Command* não aparece | O n8n 2.x vem com ele desligado | O compose já põe `NODES_EXCLUDE=[]`. Recrie o contêiner |
-| `npm` reclama da versão do Node no build | O n8n mudou a versão mínima | Troque `node:22` no Dockerfile pela versão pedida |
+| `n8n --version` falha no build com "Node.js version … is currently not supported" | O n8n subiu a versão mínima do Node (hoje, 24) | Troque `node:24` no Dockerfile pela versão pedida |
 | O BCB responde 304 sem corpo | O `/ultimos/1` da Selic faz isso com o motor HTTP do Node | O workflow já usa a janela dos últimos 10 dias com as duas datas |
 | *Tem dado novo?* sempre "sim" | A credencial do n8n e o `DATABASE_URL_N8N` estão em branches diferentes | Deixe os dois na mesma branch |
