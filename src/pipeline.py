@@ -2,13 +2,13 @@
 
 Uso (a partir da raiz do repositorio):
     python -m src.pipeline --modo completo                        # APIs -> bronze -> silver -> gold
+    python -m src.pipeline --modo incremental --origem n8n        # o que o n8n chama (Etapa 6)
     python -m src.pipeline --modo completo --etapas silver gold   # so bronze -> silver -> gold
     python -m src.pipeline --modo completo --etapas gold          # so silver -> gold
-    python -m src.pipeline --modo incremental --etapas silver gold
 
---modo na silver: "completo" reprocessa toda a bronze; "incremental" le so as respostas
-depois da marca d'agua (silver.controle_carga). A gold e sempre recalculada inteira.
-A ingestao incremental (bronze) ainda nao esta implementada (Etapa 6).
+--modo na bronze: "completo" faz as 71 chamadas; "incremental" so busca o que o banco ainda
+nao tem (spec 5). Na silver: "completo" reprocessa toda a bronze; "incremental" le so as
+respostas depois da marca d'agua (silver.controle_carga). A gold e sempre recalculada inteira.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from sqlalchemy import Engine
 
 from src.config import carregar_ranking, obter_nivel_log
 from src.db import criar_engine
-from src.ingestao import bcb, bronze, http, ibge
+from src.ingestao import bcb, bronze, http, ibge, incremental
 from src.ingestao.tipos import RespostaColetada
 from src.transformacao.gold import carregar_gold
 from src.transformacao.silver import carregar_silver
@@ -74,18 +74,30 @@ def coletar_tudo(
         yield from bcb.coletar_serie(codigo, date(bcb.ANO_INICIAL, 1, 1), hoje, buscar)
 
 
-def executar_carga_completa(engine: Engine, origem: str) -> int:
-    """Grava cada resposta assim que chega (uma transacao por resposta) e fecha o lote."""
-    ano_area = int(carregar_ranking()["janelas"]["ano_area_territorial"])
+def executar_ingestao(engine: Engine, modo: str, origem: str) -> int:
+    """APIs -> bronze. Grava cada resposta assim que chega (uma transacao por resposta).
+
+    `completo` faz todas as chamadas do spec 2; `incremental` so as que trazem algo que o
+    banco ainda nao tem (spec 5). Nos dois casos o lote fica em bronze.lote_ingestao.
+    """
+    respostas: Iterator[RespostaColetada]
+    if modo == "completo":
+        ano_area = int(carregar_ranking()["janelas"]["ano_area_territorial"])
+        respostas = coletar_tudo(ano_area=ano_area)
+    else:
+        with engine.begin() as conn:
+            estado = incremental.ler_estado(conn)
+        respostas = incremental.coletar_novidades(estado)
+
     with engine.begin() as conn:
-        id_lote = bronze.iniciar_lote(conn, "completo", origem)
-    logger.info("lote %s iniciado (modo completo, origem %s)", id_lote, origem)
+        id_lote = bronze.iniciar_lote(conn, modo, origem)
+    logger.info("lote %s iniciado (modo %s, origem %s)", id_lote, modo, origem)
 
     inicio = time.perf_counter()
     qtd = 0
     total_bytes = 0
     try:
-        for resposta in coletar_tudo(ano_area=ano_area):
+        for resposta in respostas:
             with engine.begin() as conn:
                 id_resposta = bronze.gravar_resposta(conn, id_lote, resposta)
             qtd += 1
@@ -136,13 +148,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
-    if args.modo == "incremental" and "bronze" in args.etapas:
-        logger.error("ingestao incremental ainda nao implementada (Etapa 6)")
-        return 2
-
     engine = criar_engine()
     if "bronze" in args.etapas:
-        executar_carga_completa(engine, args.origem)
+        executar_ingestao(engine, args.modo, args.origem)
     if "silver" in args.etapas:
         carregar_silver(engine, completo=args.modo == "completo")
     if "gold" in args.etapas:
