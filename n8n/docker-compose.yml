@@ -1,0 +1,41 @@
+# n8n local do Radar de Expansao (Etapa 6). Guia completo: n8n/README.md
+#
+# Rodar de dentro desta pasta (n8n/), lendo o .env da raiz do repositorio:
+#   docker compose --env-file ../.env up -d --build    (sobe; a 1a vez demora)
+#   docker compose --env-file ../.env logs -f n8n       (acompanha)
+#   docker compose --env-file ../.env down              (desliga sem perder os dados)
+
+services:
+  n8n:
+    build:
+      context: ..
+      dockerfile: n8n/Dockerfile
+    container_name: radar-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      # Cifra as credenciais salvas no n8n. Nao mude depois de criar a credencial.
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:?defina N8N_ENCRYPTION_KEY no .env}
+      # O agendamento de segunda 06:00 segue o horario de Brasilia.
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+      - TZ=America/Sao_Paulo
+      # No n8n 2.x o Execute Command vem desligado (NODES_EXCLUDE). Lista vazia religa:
+      # aceitavel aqui porque a instancia e local e de um usuario so.
+      - NODES_EXCLUDE=[]
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_SECURE_COOKIE=false
+      # Banco que o pipeline usa. dev para testar; production so na carga oficial.
+      - DATABASE_URL=${DATABASE_URL_N8N:?defina DATABASE_URL_N8N no .env}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      # Workflows, credenciais e historico de execucoes (sobrevive ao "down").
+      - n8n_data:/home/node/.n8n
+      # O repositorio, so leitura: o pipeline roda o codigo daqui, sem copiar.
+      - ..:/opt/radar:ro
+
+volumes:
+  n8n_data:
