@@ -162,8 +162,7 @@ Para rodar o incremental à mão:
 python -m src.pipeline --modo incremental
 ```
 
-Para subir o n8n (no Docker ou no Windows sem Docker, com `.
-8n\iniciar_windows.ps1`),
+Para subir o n8n (no Docker ou no Windows sem Docker, com `.\n8n\iniciar_windows.ps1`),
 importar o workflow e ligar o agendamento, siga o [n8n/README.md](n8n/README.md).
 
 ### 7. Testes e qualidade
