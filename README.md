@@ -165,6 +165,11 @@ python -m src.pipeline --modo incremental
 Para subir o n8n (no Docker ou no Windows sem Docker, com `.\n8n\iniciar_windows.ps1`),
 importar o workflow e ligar o agendamento, siga o [n8n/README.md](n8n/README.md).
 
+![Execução bem-sucedida do workflow no n8n](docs/prints/n8n_execucao_sucesso.png)
+
+*Execução de 07/12/2026, disparada à mão: o banco estava em dia, e o workflow terminou em
+"Nada novo" depois de comparar a API com o banco.*
+
 ### 7. Testes e qualidade
 
 ```bash
