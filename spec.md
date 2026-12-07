@@ -374,8 +374,8 @@ where r.posicao_brasil = 1;
 |---|---|---|
 | IBGE localidades | Não verifica: são 3 chamadas pequenas | Sempre as 3. A silver faz *upsert*, então um município novo entra sozinho. |
 | IBGE área (4714) | Período único (2022) | Só na carga completa; o incremental não busca de novo |
-| IBGE agregados | `GET /periodos` comparado com os períodos já gravados na bronze (`parametros->>'periodo'`) | Só os anos ou meses que ainda não estão na bronze |
-| BCB | Maior `data` da série na silver | De `max(data) + 1` até hoje, em janelas de 1 ano |
+| IBGE agregados | `GET /periodos` comparado com os períodos já gravados na bronze (`parametros->>'periodo'`), só de lotes com `status = 'sucesso'` | Só os anos que ainda não estão na bronze. No IPCA, a janela do ano muda a cada mês novo (`202601-202609` → `202601-202610`), e o ano inteiro é buscado de novo |
+| BCB | Maior `data` da série na silver | De `max(data) + 1` até hoje, em janelas de 1 ano. Janela sem nenhuma data devolve **HTTP 404** (`Value(s) not found`), por exemplo num fim de semana sem cotação do dólar: no incremental, isso é "nada novo" e não falha |
 | Silver | `silver.controle_carga.ultimo_id_resposta` | Só as respostas da bronze com `id_resposta` maior. Com `--modo completo`, a marca d'água é ignorada e a bronze inteira é reprocessada (as respostas são gravadas por cima, sem duplicar). |
 | Gold | — | Sempre recalculada inteira |
 
@@ -386,21 +386,44 @@ localidades. Rodar duas vezes seguidas **não pode duplicar nada** (idempotênci
 
 1. **Schedule Trigger**: toda segunda-feira às 06:00 (America/Sao_Paulo).
 2. **Postgres**: lê o último período salvo de cada indicador (silver).
-3. **HTTP Request**: IBGE `/periodos` (6579, 5938, 7060) e BCB `/dados/ultimos/1` (432, 10813).
-4. **IF**: existe período ou data mais nova que a do banco?
-5. **Execute Command** (se sim): `python -m src.pipeline --modo incremental --origem n8n`.
-6. **Postgres**: confere a última linha de `bronze.lote_ingestao` (status `sucesso`).
-7. *(Opcional)* Notificação com o resumo da execução.
+3. **HTTP Request**: IBGE `/periodos` (6579, 5938, 7060) e BCB com a janela dos **últimos
+   10 dias** (432, 10813), sempre com `dataInicial` e `dataFinal`. O `/dados/ultimos/1` foi
+   descartado: em 01/12/2026, o da Selic devolveu **304 sem corpo** para o `fetch` do Node,
+   que é o motor HTTP do n8n, mesmo com `Cache-Control: no-cache`. A janela responde 200 e
+   ainda corta as datas futuras da Selic.
+4. **Code + IF**: existe período ou data mais nova que a do banco? A lista do que é novo
+   fica no item, para o print.
+5. **Execute Command** (se sim): `python -m src.pipeline --modo incremental --origem n8n`,
+   que busca só o que é novo (§5) e atualiza bronze, silver e gold. O início do comando
+   (pasta e Python) vem da variável `RADAR_COMANDO_PIPELINE`, para o mesmo workflow rodar
+   no Docker e no Windows. Código de saída diferente de zero leva ao nó de falha.
+6. **Postgres**: confere a última linha de `bronze.lote_ingestao` com `origem_disparo =
+   'n8n'` (status `sucesso`) e traz o top 5 da gold.
+7. **Resumo** da execução (novidades, chamadas e top 5). Sem notificação por e-mail por
+   enquanto.
 
-**Hospedagem:** n8n em Docker local, reaproveitando a montagem da Fase 1, com o repositório
-montado no contêiner e Python instalado na imagem. A credencial Postgres do n8n usa a
-conexão **direta** do Neon, banco `neondb`, com SSL `require`.
+**Hospedagem:** n8n local, de dois jeitos. O enunciado não exige Docker.
+- **A. Docker**, reaproveitando a montagem da Fase 1 ([n8n/Dockerfile](n8n/Dockerfile) e
+  [n8n/docker-compose.yml](n8n/docker-compose.yml)):
+  - **Imagem:** base Debian com Node 24, n8n pelo `npm` e Python com o `requirements.txt`
+    em `/opt/venv`. A imagem oficial do n8n é *hardened*, sem gerenciador de pacotes nem
+    Python.
+  - **Código:** o repositório é montado em `/opt/radar`, somente leitura.
+- **B. Windows sem Docker** ([n8n/iniciar_windows.ps1](n8n/iniciar_windows.ps1)), para
+  máquina sem administrador ou sem virtualização: n8n pelo `npm` (Node 24 ou mais) e o
+  pipeline com o `.venv` do próprio repositório. Os dados do n8n ficam em
+  `%USERPROFILE%\.n8n-radar`.
+- **Banco:** o pipeline usa o `DATABASE_URL_N8N` do `.env`. A credencial Postgres do n8n
+  usa a conexão **direta** do Neon, banco `neondb`, SSL `require`, e precisa apontar para
+  a **mesma branch**.
 
-> ⚠️ **A verificar logo no início, antes da Etapa 6:** no n8n 2.x o nó *Execute Command* vem desabilitado por
-> padrão (`NODES_EXCLUDE`). O plano B é fazer a ingestão pelos nós HTTP Request + Postgres e
-> chamar a transformação por um endpoint ou por SQL.
+O *Execute Command* vem desabilitado no n8n 2.x (`NODES_EXCLUDE`), e os nós não leem
+variáveis de ambiente (`N8N_BLOCK_ENV_ACCESS_IN_NODE`). As duas opções religam o nó com
+`NODES_EXCLUDE=[]`, como na Fase 1, e liberam a leitura com
+`N8N_BLOCK_ENV_ACCESS_IN_NODE=false`. A instância é local e de um usuário só.
 
-O workflow exportado fica em `n8n/radar_expansao_semanal.json`, com o print de uma execução
+O workflow exportado fica em [n8n/radar_expansao_semanal.json](n8n/radar_expansao_semanal.json),
+com o passo a passo em [n8n/README.md](n8n/README.md) e o print de uma execução
 bem-sucedida em `docs/prints/`.
 
 ## 7. Dashboard (Streamlit)
@@ -487,6 +510,9 @@ python -m src.pipeline --modo completo --etapas silver
 # Etapa 5: criar a gold e recalculá-la a partir da silver (cerca de 10 s)
 psql "%DATABASE_URL%" -f sql/03_gold.sql
 python -m src.pipeline --modo completo --etapas gold
+
+# Etapa 6: só o que é novo, de ponta a ponta (é o que o n8n chama)
+python -m src.pipeline --modo incremental
 
 # Etapa 7
 streamlit run src/app/streamlit_app.py

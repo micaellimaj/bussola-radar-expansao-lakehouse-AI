@@ -1,0 +1,4 @@
+# O build so precisa do requirements.txt: o codigo e montado em /opt/radar pelo compose.
+# Sem isto o Docker enviaria o repositorio inteiro (.git, .venv) a cada build.
+*
+!requirements.txt
