@@ -394,24 +394,33 @@ localidades. Rodar duas vezes seguidas **não pode duplicar nada** (idempotênci
 4. **Code + IF**: existe período ou data mais nova que a do banco? A lista do que é novo
    fica no item, para o print.
 5. **Execute Command** (se sim): `python -m src.pipeline --modo incremental --origem n8n`,
-   que busca só o que é novo (§5) e atualiza bronze, silver e gold. Código de saída
-   diferente de zero leva ao nó de falha.
+   que busca só o que é novo (§5) e atualiza bronze, silver e gold. O início do comando
+   (pasta e Python) vem da variável `RADAR_COMANDO_PIPELINE`, para o mesmo workflow rodar
+   no Docker e no Windows. Código de saída diferente de zero leva ao nó de falha.
 6. **Postgres**: confere a última linha de `bronze.lote_ingestao` com `origem_disparo =
    'n8n'` (status `sucesso`) e traz o top 5 da gold.
 7. **Resumo** da execução (novidades, chamadas e top 5). Sem notificação por e-mail por
    enquanto.
 
-**Hospedagem:** n8n em Docker local, reaproveitando a montagem da Fase 1
-([n8n/Dockerfile](n8n/Dockerfile) e [n8n/docker-compose.yml](n8n/docker-compose.yml)):
-- **Imagem:** base Debian com Node, n8n pelo `npm` e Python com o `requirements.txt` em
-  `/opt/venv`. A imagem oficial do n8n é *hardened*, sem gerenciador de pacotes nem Python.
-- **Código:** o repositório é montado em `/opt/radar`, somente leitura.
+**Hospedagem:** n8n local, de dois jeitos. O enunciado não exige Docker.
+- **A. Docker**, reaproveitando a montagem da Fase 1 ([n8n/Dockerfile](n8n/Dockerfile) e
+  [n8n/docker-compose.yml](n8n/docker-compose.yml)):
+  - **Imagem:** base Debian com Node 24, n8n pelo `npm` e Python com o `requirements.txt`
+    em `/opt/venv`. A imagem oficial do n8n é *hardened*, sem gerenciador de pacotes nem
+    Python.
+  - **Código:** o repositório é montado em `/opt/radar`, somente leitura.
+- **B. Windows sem Docker** ([n8n/iniciar_windows.ps1](n8n/iniciar_windows.ps1)), para
+  máquina sem administrador ou sem virtualização: n8n pelo `npm` (Node 24 ou mais) e o
+  pipeline com o `.venv` do próprio repositório. Os dados do n8n ficam em
+  `%USERPROFILE%\.n8n-radar`.
 - **Banco:** o pipeline usa o `DATABASE_URL_N8N` do `.env`. A credencial Postgres do n8n
   usa a conexão **direta** do Neon, banco `neondb`, SSL `require`, e precisa apontar para
   a **mesma branch**.
 
-O *Execute Command* vem desabilitado no n8n 2.x (`NODES_EXCLUDE`). O compose religa com
-`NODES_EXCLUDE=[]`, como na Fase 1.
+O *Execute Command* vem desabilitado no n8n 2.x (`NODES_EXCLUDE`), e os nós não leem
+variáveis de ambiente (`N8N_BLOCK_ENV_ACCESS_IN_NODE`). As duas opções religam o nó com
+`NODES_EXCLUDE=[]`, como na Fase 1, e liberam a leitura com
+`N8N_BLOCK_ENV_ACCESS_IN_NODE=false`. A instância é local e de um usuário só.
 
 O workflow exportado fica em [n8n/radar_expansao_semanal.json](n8n/radar_expansao_semanal.json),
 com o passo a passo em [n8n/README.md](n8n/README.md) e o print de uma execução
