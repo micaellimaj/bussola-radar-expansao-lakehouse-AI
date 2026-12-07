@@ -48,7 +48,7 @@ Detalhes no
 | 2. Exploração das APIs | ✅ Feita (24/11) | [docs/exploracao_apis.md](docs/exploracao_apis.md) |
 | 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental está previsto para a S3. | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
 | 4. Camada silver | 🟡 Carregada na `dev` (30/11): 5.571 municípios, 250.672 fatos municipais e 4.958 macro, com as checagens passando. Faltam o PR e a carga na `production`. | [sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py) |
-| 5. Camada gold | ⏳ Pendente | [config/ranking.toml](config/ranking.toml) |
+| 5. Camada gold | 🟡 Em revisão no PR #6. Carregada na `dev` (07/12): 338 elegíveis, top 5 Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP, checagens passando. Falta a carga na `production`. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
 | 6. Automação n8n | ⏳ Pendente | — |
 | 7. Dashboard Streamlit | ⏳ Pendente | — |
 | 8. GitHub e README | 🔁 Contínua | este arquivo |
@@ -56,7 +56,7 @@ Detalhes no
 O squad se organiza numa reunião toda segunda às 21h. Prazo, pendências da semana, decisões e
 riscos: [docs/cronograma.md](docs/cronograma.md).
 
-## Como rodar (até a Etapa 4)
+## Como rodar (até a Etapa 5)
 
 ### 1. Ambiente
 
@@ -84,7 +84,7 @@ python -m src.exploracao.explorar_apis
 3. As tabelas da bronze já existem nas duas branches. Num projeto Neon novo, crie-as com
    [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) pelo *SQL Editor* ou com o `psql`.
    O script pode rodar mais de uma vez.
-4. Para testar a carga completa, das APIs até a silver (71 chamadas e cerca de 1 minuto):
+4. Para testar a carga completa, das APIs até a gold (71 chamadas e cerca de 1 minuto):
 
    ```bash
    python -m src.pipeline --modo completo
@@ -120,7 +120,37 @@ e calendário, e fatos municipais (população, PIB e área) e macro (Selic, dó
 A carga roda numa transação só. Se uma checagem de qualidade falha (municípios faltando,
 fato sem município, população ≤ 0, chave duplicada), nada da silver muda.
 
-### 5. Testes e qualidade
+### 5. Gold (Etapa 5)
+
+A gold tem as três tabelas que o dashboard lê, cada uma respondendo perguntas do
+[prd.md](prd.md#3-perguntas-de-negócio-que-o-projeto-responde):
+
+| Tabela | Linhas | Perguntas |
+|---|---|---|
+| `gold.indicadores_municipio` | 5.571, uma por município | P4, P5 |
+| `gold.ranking_expansao` | os elegíveis (338 hoje), com a nota de cada critério | P1, P2, P3, P6 |
+| `gold.contexto_macro` | um mês por linha, de jan/2020 até hoje | P7 a P10 |
+
+1. Crie as tabelas com [sql/03_gold.sql](sql/03_gold.sql), pelo *SQL Editor* do Neon ou
+   com o `psql`. O script pode rodar mais de uma vez.
+2. Recalcule a gold a partir da silver, sem chamar as APIs:
+
+   ```bash
+   python -m src.pipeline --modo completo --etapas gold
+   ```
+
+3. Veja o top 5:
+
+   ```sql
+   select posicao_brasil, nome_municipio, sigla_uf, nota_final
+   from gold.ranking_expansao order by posicao_brasil limit 5;
+   ```
+
+Pesos, corte de população e anos-base vêm do [config/ranking.toml](config/ranking.toml).
+A gold é recalculada inteira numa transação: se uma checagem falha, a versão anterior
+continua valendo.
+
+### 6. Testes e qualidade
 
 ```bash
 ruff check .

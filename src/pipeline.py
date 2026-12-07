@@ -1,13 +1,14 @@
 """Ponto de entrada do pipeline, chamado a mao ou pelo n8n.
 
 Uso (a partir da raiz do repositorio):
-    python -m src.pipeline --modo completo                    # APIs -> bronze -> silver
-    python -m src.pipeline --modo completo --etapas silver    # so bronze -> silver
-    python -m src.pipeline --modo incremental --etapas silver # silver so com o que e novo
+    python -m src.pipeline --modo completo                        # APIs -> bronze -> silver -> gold
+    python -m src.pipeline --modo completo --etapas silver gold   # so bronze -> silver -> gold
+    python -m src.pipeline --modo completo --etapas gold          # so silver -> gold
+    python -m src.pipeline --modo incremental --etapas silver gold
 
 --modo na silver: "completo" reprocessa toda a bronze; "incremental" le so as respostas
-depois da marca d'agua (silver.controle_carga). A ingestao incremental (bronze) ainda nao
-esta implementada (previsto para a S3).
+depois da marca d'agua (silver.controle_carga). A gold e sempre recalculada inteira.
+A ingestao incremental (bronze) ainda nao esta implementada (Etapa 6).
 """
 
 from __future__ import annotations
@@ -26,11 +27,12 @@ from src.config import carregar_ranking, obter_nivel_log
 from src.db import criar_engine
 from src.ingestao import bcb, bronze, http, ibge
 from src.ingestao.tipos import RespostaColetada
+from src.transformacao.gold import carregar_gold
 from src.transformacao.silver import carregar_silver
 
 logger = logging.getLogger("pipeline")
 
-ETAPAS = ("bronze", "silver")
+ETAPAS = ("bronze", "silver", "gold")
 
 
 def coletar_tudo(
@@ -135,7 +137,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
 
     if args.modo == "incremental" and "bronze" in args.etapas:
-        logger.error("ingestao incremental ainda nao implementada (previsto para a S3)")
+        logger.error("ingestao incremental ainda nao implementada (Etapa 6)")
         return 2
 
     engine = criar_engine()
@@ -143,6 +145,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         executar_carga_completa(engine, args.origem)
     if "silver" in args.etapas:
         carregar_silver(engine, completo=args.modo == "completo")
+    if "gold" in args.etapas:
+        carregar_gold(engine, carregar_ranking())
     return 0
 
 
