@@ -49,7 +49,11 @@
   - `--etapas gold` rodado de novo deu as mesmas 5.571 / 338 / 84 linhas (idempotente);
   - `RODAR_INTEGRACAO=1 pytest`: 145 testes passaram.
 
-  **Falta:** rodar `sql/03_gold.sql` e `--etapas gold` na `dev` do Neon do squad.
+  **07/12/2026, `Dev` do Neon do squad.** Com a bronze e a silver do Heitor (carga de
+  29/11), a IA rodou `sql/03_gold.sql` e `--modo completo --etapas gold`: 5.571 / 338 / 84
+  linhas, o mesmo top 5 e as 6 checagens passando, em 8 s. `RODAR_INTEGRACAO=1 pytest`
+  passou nos 145 testes também na `Dev` do squad. Falta só a carga na `production`,
+  combinada com o squad.
 - **Conferência do top 20 (cronograma: "algum município estranho?").** Barueri-SP,
   Araucária-PR (refinaria) e Betim-MG (refinaria e montadora) entram com PIB per capita
   acima de R$ 120 mil. É a limitação que o prd §7 já registra: PIB per capita não é renda
