@@ -70,8 +70,28 @@ def _coletar_janela(
 
 
 def coletar_serie(
-    codigo: int, inicio: date, fim: date, buscar: http.Buscador = http.buscar
+    codigo: int,
+    inicio: date,
+    fim: date,
+    buscar: http.Buscador = http.buscar,
+    *,
+    aceitar_janela_vazia: bool = False,
 ) -> Iterator[RespostaColetada]:
-    """Uma chamada por ano civil entre `inicio` e `fim`, sempre com as duas datas."""
+    """Uma chamada por ano civil entre `inicio` e `fim`, sempre com as duas datas.
+
+    O SGS responde 404 ("Value(s) not found") quando a janela nao tem nenhuma data, como
+    num fim de semana sem cotacao do dolar (testado em 01/12/2026). Na carga incremental a
+    janela e curta e isso e esperado: com `aceitar_janela_vazia`, o 404 vira "nada novo".
+    """
     for ini, fim_janela in janelas_anuais(inicio, fim):
-        yield from _coletar_janela(codigo, ini, fim_janela, buscar)
+        try:
+            yield from _coletar_janela(codigo, ini, fim_janela, buscar)
+        except http.ErroHttp as err:
+            if not (aceitar_janela_vazia and err.status_http == 404):
+                raise
+            logger.info(
+                "serie %s sem dados de %s a %s (404 do SGS): nada novo",
+                codigo,
+                ini.strftime(FORMATO_DATA),
+                fim_janela.strftime(FORMATO_DATA),
+            )
