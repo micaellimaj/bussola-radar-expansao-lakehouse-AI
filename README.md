@@ -46,9 +46,9 @@ Detalhes no
 |---|---|---|
 | 1. Planejamento com IA | ✅ Feito e mesclado (PR #1) | [prd.md](prd.md) · [spec.md](spec.md) · [agents.md](agents.md) |
 | 2. Exploração das APIs | ✅ Feita (24/11) | [docs/exploracao_apis.md](docs/exploracao_apis.md) |
-| 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental entrou na Etapa 6. | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
-| 4. Camada silver | ✅ Mesclada (PR #5). Carregada na `dev` (30/11): 5.571 municípios, 250.672 fatos municipais e 4.958 macro, com as checagens passando. Falta a carga na `production`. | [sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py) |
-| 5. Camada gold | ✅ Mesclada (PR #6). Carregada na `dev` (07/12): 338 elegíveis, top 5 Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP, checagens passando. Falta a carga na `production`. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
+| 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental entrou na Etapa 6 e atualizou a `production` em 14/12 (20 chamadas). | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
+| 4. Camada silver | ✅ Mesclada (PR #5). Carregada na `dev` (30/11): 5.571 municípios, 250.672 fatos municipais e 4.958 macro, com as checagens passando. Carga na `production` em 14/12, com as mesmas contagens da `dev`. | [sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py) |
+| 5. Camada gold | ✅ Mesclada (PR #6). Carregada na `dev` (07/12): 338 elegíveis, top 5 Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP, checagens passando. Carga na `production` em 14/12, com conteúdo idêntico ao da `dev`. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
 | 6. Automação n8n | ✅ Mesclada (PR #7). Na `dev` (14/12): execução disparada pelo agendamento, pelo caminho completo, em horário de teste. Falta ligar na `production`. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
 | 7. Dashboard Streamlit | ⏳ Pendente | — |
 | 8. GitHub e README | 🔁 Contínua | este arquivo |
