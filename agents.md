@@ -137,9 +137,6 @@ fix(silver): trata "..." do IBGE como nulo
 docs(spec): documenta regra do denominador do PIB per capita
 ```
 
-**Commits pequenos e frequentes.** A avaliação olha o histórico: um commit "projeto
-final" com tudo junto não vale.
-
 ## Fluxo de trabalho no Git
 
 **Uma branch por etapa** (padrão definido pelo Micael), sempre criada a partir da `main`:
