@@ -49,7 +49,7 @@ Detalhes no
 | 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental entrou na Etapa 6. | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
 | 4. Camada silver | 🟡 Carregada na `dev` (30/11): 5.571 municípios, 250.672 fatos municipais e 4.958 macro, com as checagens passando. Faltam o PR e a carga na `production`. | [sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py) |
 | 5. Camada gold | 🟡 Em revisão no PR #6. Carregada na `dev` (07/12): 338 elegíveis, top 5 Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP, checagens passando. Falta a carga na `production`. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
-| 6. Automação n8n | 🟡 Em revisão no PR #7. Na `dev` (07/12): modo incremental rodado (Selic e dólar desde 30/11). O workflow roda no n8n sem Docker e já tem o print de uma execução. Falta o print da execução pelo agendamento e ligar na `production`. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
+| 6. Automação n8n | ✅ Mesclada (PR #7). Na `dev` (14/12): execução disparada pelo agendamento, pelo caminho completo, em horário de teste. Falta ligar na `production`. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
 | 7. Dashboard Streamlit | ⏳ Pendente | — |
 | 8. GitHub e README | 🔁 Contínua | este arquivo |
 
@@ -165,10 +165,11 @@ python -m src.pipeline --modo incremental
 Para subir o n8n (no Docker ou no Windows sem Docker, com `.\n8n\iniciar_windows.ps1`),
 importar o workflow e ligar o agendamento, siga o [n8n/README.md](n8n/README.md).
 
-![Execução bem-sucedida do workflow no n8n](docs/prints/n8n_execucao_sucesso.png)
+![Execução do workflow disparada pelo agendamento do n8n](docs/prints/n8n_execucao_agendada.png)
 
-*Execução de 07/12/2026, disparada à mão: o banco estava em dia, e o workflow terminou em
-"Nada novo" depois de comparar a API com o banco.*
+*Execução de 14/12/2026, disparada pelo agendamento em horário de teste (16:31, no lugar das
+06:00), numa cópia temporária da `dev`: havia IPCA, Selic e dólar novos, o pipeline
+incremental rodou e o lote terminou com `sucesso`.*
 
 ### 7. Testes e qualidade
 
