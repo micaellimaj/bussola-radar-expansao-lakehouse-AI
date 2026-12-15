@@ -1,48 +1,62 @@
-# Radar de Expansão
+# <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdW5sMWh0ZnZrejdzbWRiZzJlYXd5MzFwNHhiM3MzejdzbXRoZXQxYiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/mAoyF8LZzVGdjhBEel/giphy.gif" alt="dados_1" width="50" height="50" /> Radar de Expansão - Inteligência Geográfica & Expansão de Academias
 
-**Onde abrir as próximas 5 academias?** Um lakehouse que cruza dados oficiais do IBGE e do
-Banco Central e entrega um ranking de municípios para uma rede de academias decidir com
-dado, e não com achismo.
+**Onde abrir as próximas 5 academias?** Um lakehouse que cruza dados oficiais do IBGE e do Banco Central e entrega um ranking de municípios para uma rede de academias decidir com dado, e não com achismo.
 
-Projeto Integrador 2 da pós-graduação em Engenharia de Dados e IA. Continua o cenário da
-**Bússola Pública** do Projeto 1.
+Projeto Integrador 2 da pós-graduação em Engenharia de Dados e IA (Xperiun) — Squad **LegoDados**, dando continuidade ao cenário da consultoria **Bússola Pública** do Projeto 1.
 
-> 🚧 **Em construção.** Entrega em 20/12/2026. O andamento está na tabela abaixo.
+> 🚧 **Em construção.** Entrega final em **20/12/2026**. As Etapas 1 a 6 já foram implementadas e integradas na `main` (PRs #1 a #7); a Etapa 7 (Dashboard Streamlit) e o fechamento executivo da Etapa 8 estão em andamento.
 
-## O problema
+<p align="center">
+  <img src="docs/visuais/capa_projeto.jpeg" alt="Capa do Projeto — Radar de Expansão" width="100%" />
+</p>
 
-Redes de varejo escolhem a próxima cidade no feeling: "parece que está crescendo", "o
-concorrente abriu lá". Os dados para decidir melhor são públicos e gratuitos, mas estão
-espalhados em APIs com formatos e periodicidades diferentes. Falta engenharia de dados.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/Pandas-2.2%2B-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="Pandas" />
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Neon-Serverless%20DB-00E599?style=for-the-badge&logo=neon&logoColor=black" alt="Neon" />
+  <img src="https://img.shields.io/badge/Streamlit-1.40%2B-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit" />
+  <img src="https://img.shields.io/badge/n8n-Workflow%202.x-EA4B71?style=for-the-badge&logo=n8n&logoColor=white" alt="n8n" />
+  <img src="https://img.shields.io/badge/Ruff-Lint%20%26%20Format-D7FF64?style=for-the-badge&logo=ruff&logoColor=black" alt="Ruff" />
+  <img src="https://img.shields.io/badge/Pytest-132%20Unit%20Tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest" />
+</p>
 
-## O cliente
+---
 
-Uma **rede de academias de mensalidade acessível** (hipotética) que quer abrir 5 unidades
-no próximo ano em **cidades com 100 mil habitantes ou mais**. O ranking pesa o poder de
-compra, o tamanho do mercado, a densidade, o crescimento da população e o dinamismo
-econômico. O cenário
-macro (Selic, IPCA e dólar) diz se é hora de expandir ou de esperar. Detalhes no
-[prd.md](prd.md).
+## <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExY3JlbXUyamoxYzZ6djdzbXNjZWRqN2oyemEzdTl1cTdwYm41MjBoeiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/pZa9CW8MamvXimkK77/giphy.gif" alt="dados_2" width="30" height="30" /> Propósito, O Problema & O Cliente Escolhido
 
-## Arquitetura
+### <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMmk1dDBpMHJ5aDV5NGlvcnRmajZuZGp6M2o0bzd4dzMzNDhsa2x0aiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/e6XuKC7wDiuMUROmfH/giphy.gif" alt="dados_2.1" width="20" height="20" /> O Problema
+Redes de varejo e serviços costumam escolher a próxima cidade no feeling: *"parece que está crescendo"*, *"o concorrente abriu lá"*, *"tem uma faculdade grande"*. Os dados oficiais para decidir com critério são públicos e gratuitos, mas estão espalhados em APIs com formatos aninhados, valores ausentes (`"..."`, `".."`, `"-"`, `"X"`) e periodicidades diferentes (população e PIB anuais; juros e câmbio diários; inflação mensal). Falta engenharia de dados.
 
-```mermaid
-flowchart LR
-    IBGE["API IBGE"] --> B[("bronze<br/>JSON bruto")]
-    BCB["API Banco Central"] --> B
-    B --> S[("silver<br/>modelo estrela")]
-    S --> G[("gold<br/>ranking + indicadores + macro")]
-    G --> APP["Streamlit"]
-    N8N["n8n<br/>semanal"] -. dispara .-> B
-```
+### <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMmk1dDBpMHJ5aDV5NGlvcnRmajZuZGp6M2o0bzd4dzMzNDhsa2x0aiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/e6XuKC7wDiuMUROmfH/giphy.gif" alt="dados_2.2" width="20" height="20" /> O Cliente Escolhido
+Uma **rede de academias de mensalidade acessível** (cliente hipotético da Bússola Pública) que planeja abrir **5 novas unidades no próximo ano** em municípios com **100.000 habitantes ou mais** (sem teto populacional, pois capitais comportam várias unidades da mesma rede).
 
-Neon (PostgreSQL serverless) com os schemas `bronze`, `silver` e `gold`.
-Detalhes no
-[spec.md](spec.md).
+- **Universo analisado:** todos os **5.571 municípios** do Brasil na base do IBGE, com **338 municípios elegíveis** (289 entre 100 mil e 500 mil habitantes e 49 acima de 500 mil).
+- **Critérios e pesos definidos em [config/ranking.toml](config/ranking.toml)** (notas de 0 a 100 por `percent_rank()` entre os elegíveis):
 
-## Andamento
+| Critério | Peso | Indicador | Por que importa para uma academia |
+|---|---:|---|---|
+| **Poder de compra** | **35%** | PIB per capita do ano mais recente | Mensalidade é gasto discricionário — o primeiro a ser cortado quando a renda aperta. |
+| **Tamanho de mercado** | **25%** | População estimada do ano mais recente | Modelo de volume: quanto mais habitantes, maior a demanda potencial. |
+| **Densidade** | **15%** | Habitantes por km² (população recente ÷ área Censo 2022) | O aluno treina perto de casa ou do trabalho. |
+| **Crescimento** | **15%** | Crescimento anual da população (2024 em diante) | Cidades em expansão trazem novas matrículas antes da saturação. |
+| **Dinamismo econômico** | **10%** | Crescimento real anual do PIB (desde 2019), descontado o IPCA | Economia crescendo acima da inflação sustenta emprego e reduz cancelamentos. |
 
-| Etapa | Status | Onde |
+- **Momento econômico (Selic, IPCA e Dólar):** como equipamentos importados (esteiras, máquinas) oscilam com o dólar e o financiamento de obra oscila com a Selic, a camada Gold avalia mensalmente 3 testes (juros em queda/estabilidade em 12m, IPCA 12m $\le 4{,}5\%$ e variação do dólar em 12m $\le 5{,}0\%$) para classificar o cenário em **`favoravel`**, **`neutro`** ou **`cautela`**. Detalhes completos no [prd.md](prd.md).
+
+---
+
+## <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWF6N3pqZXR6b2lsZmFhYzl0YmdsaWhmZGhpNDhxOHM5bWJsMzR2aiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/tU4owzSq8CRsG7M0Kr/giphy.gif" alt="dados_3" width="30" height="30" /> Arquitetura do Lakehouse & Andamento das Etapas
+
+<p align="center">
+  <img src="docs/visuais/arquitetura.jpeg" alt="Capa do Projeto — Radar de Expansão" width="100%" />
+</p>
+
+O Lakehouse roda no **Neon** (PostgreSQL serverless) dividido nos schemas `bronze`, `silver` e `gold`. Detalhes técnicos completos no [spec.md](spec.md).
+
+### <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExZzNjYnloaWFtNDI1dzc2bHdodHdndjFnMXpoYW5tNTNtaXdpODhzaCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/SByyzeb09JLGMrv5hH/giphy.gif" alt="dados_3.1" width="20" height="20" /> Andamento das Etapas
+
+| Etapa | Status | Resumo e Onde |
 |---|---|---|
 | 1. Planejamento com IA | ✅ Feito e mesclado (PR #1) | [prd.md](prd.md) · [spec.md](spec.md) · [agents.md](agents.md) |
 | 2. Exploração das APIs | ✅ Feita (24/11) | [docs/exploracao_apis.md](docs/exploracao_apis.md) |
@@ -53,12 +67,19 @@ Detalhes no
 | 7. Dashboard Streamlit | ⏳ Pendente | — |
 | 8. GitHub e README | 🔁 Contínua | este arquivo |
 
-O squad se organiza numa reunião toda segunda às 21h. Prazo, pendências da semana, decisões e
-riscos: [docs/cronograma.md](docs/cronograma.md).
+## <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWNudXA2aXQ4czczYzh6bjF1MW9lemk1dWs3enVybHMyNXE3N24xMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/Jx3kkMqtQbfPlVbKVR/giphy.gif" alt="dados_8" width="30" height="30" /> Evidências de Execução
 
-## Como rodar (até a Etapa 6)
+| Evidência | Descrição |
+|---|---|
+| ![Execução bem-sucedida do workflow no n8n](docs/prints/n8n_execucao_sucesso.png) | **Execução de 07/12/2026 (disparada à mão):** o banco estava em dia e o workflow encerrou em *"Nada novo"* após comparar as 5 APIs com o Neon. |
+| `[Em breve]` | **Execução agendada do n8n na `production` (segunda-feira às 06:00):** captura mostrando o disparo automático semanal e atualização das camadas. |
+| `[Em breve]` | **Carga oficial Silver e Gold na `production`:** validação das contagens finais e linhagem no banco de produção. |
 
-### 1. Ambiente
+---
+
+## <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExNGljYTR0aWpyaWgwZG1zdmd4cWxhbmRtZHdhZWxibzVzenYxOW5nNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/tZzr3CLspr6OSPaWTc/giphy.gif" alt="dados_9" width="30" height="30" /> Como Rodar o Projeto & Qualidade de Código
+
+### <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExeDNpNHRmMDF2dDlhZnZtbHhjdGFrZHhlcGw2eHV0eXR1Ym5kZzlmaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/2X8oQAALobx6ydWnxn/giphy.gif" alt="dados_9.1" width="20" height="20" />  1. Ambiente
 
 ```bash
 python -m venv .venv
@@ -66,7 +87,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 ```
 
-### 2. Exploração das APIs (Etapa 2)
+### <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExeDNpNHRmMDF2dDlhZnZtbHhjdGFrZHhlcGw2eHV0eXR1Ym5kZzlmaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/2X8oQAALobx6ydWnxn/giphy.gif" alt="dados_9.2" width="20" height="20" /> 2. Exploração das APIs (Etapa 2)
 
 Não precisa de banco nem de chave.
 
@@ -74,16 +95,11 @@ Não precisa de banco nem de chave.
 python -m src.exploracao.explorar_apis
 ```
 
-### 3. Banco e bronze (Etapa 3)
+### <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExeDNpNHRmMDF2dDlhZnZtbHhjdGFrZHhlcGw2eHV0eXR1Ym5kZzlmaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/2X8oQAALobx6ydWnxn/giphy.gif" alt="dados_9.3" width="20" height="20" /> 3. Banco e bronze (Etapa 3)
 
 1. Copie o `.env.example` para `.env` (`copy` no Windows, `cp` no Linux/Mac).
-2. Preencha `DATABASE_URL_DEV` e `DATABASE_URL_PRODUCTION` com as connection strings
-   **diretas** (host sem `-pooler`) de cada branch. Elas ficam no botão *Connect* do
-   console. Deixe `DATABASE_URL=${DATABASE_URL_DEV}`: o pipeline e os testes rodam na
-   **`dev`**. O `.env` nunca vai para o Git.
-3. As tabelas da bronze já existem nas duas branches. Num projeto Neon novo, crie-as com
-   [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) pelo *SQL Editor* ou com o `psql`.
-   O script pode rodar mais de uma vez.
+2. Preencha `DATABASE_URL_DEV` e `DATABASE_URL_PRODUCTION` com as connection strings **diretas** (host sem `-pooler`) de cada branch. Elas ficam no botão *Connect* do console. Deixe `DATABASE_URL=${DATABASE_URL_DEV}`: o pipeline e os testes rodam na **`dev`**. O `.env` nunca vai para o Git.
+3. As tabelas da bronze já existem nas duas branches. Num projeto Neon novo, crie-as com [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) pelo *SQL Editor* ou com o `psql`. O script pode rodar mais de uma vez.
 4. Para testar a carga completa, das APIs até a gold (71 chamadas e cerca de 1 minuto):
 
    ```bash
@@ -97,33 +113,26 @@ python -m src.exploracao.explorar_apis
    from bronze.lote_ingestao order by iniciado_em desc limit 1;
    ```
 
-A bronze guarda o JSON de cada resposta exatamente como veio e não aceita `UPDATE`,
-`DELETE` nem `TRUNCATE`. A versão técnica está no
-[spec.md §9](spec.md#9-stack-e-como-rodar).
+A bronze guarda o JSON de cada resposta exatamente como veio e não aceita `UPDATE`, `DELETE` nem `TRUNCATE`. A versão técnica está no [spec.md §9](spec.md#9-stack-e-como-rodar).
 
-### 4. Silver (Etapa 4)
+### <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExeDNpNHRmMDF2dDlhZnZtbHhjdGFrZHhlcGw2eHV0eXR1Ym5kZzlmaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/2X8oQAALobx6ydWnxn/giphy.gif" alt="dados_9.4" width="20" height="20" /> 4. Silver (Etapa 4)
 
-A silver transforma o JSON da bronze em modelo estrela: dimensões de região, UF, município
-e calendário, e fatos municipais (população, PIB e área) e macro (Selic, dólar e IPCA).
+A silver transforma o JSON da bronze em modelo estrela: dimensões de região, UF, município e calendário, e fatos municipais (população, PIB e área) e macro (Selic, dólar e IPCA).
 
-1. Crie as tabelas com [sql/02_silver.sql](sql/02_silver.sql), pelo *SQL Editor* do Neon ou
-   com o `psql`. O script pode rodar mais de uma vez.
+1. Crie as tabelas com [sql/02_silver.sql](sql/02_silver.sql), pelo *SQL Editor* do Neon ou com o `psql`. O script pode rodar mais de uma vez.
 2. Processe a bronze que já existe, sem chamar as APIs (leva cerca de 10 segundos):
 
    ```bash
    python -m src.pipeline --modo completo --etapas silver
    ```
 
-   Com `--modo incremental`, só as respostas novas da bronze são lidas. A marca d'água
-   fica em `silver.controle_carga`.
+   Com `--modo incremental`, só as respostas novas da bronze são lidas. A marca d'água fica em `silver.controle_carga`.
 
-A carga roda numa transação só. Se uma checagem de qualidade falha (municípios faltando,
-fato sem município, população ≤ 0, chave duplicada), nada da silver muda.
+A carga roda numa transação só. Se uma checagem de qualidade falha (municípios faltando, fato sem município, população ≤ 0, chave duplicada), nada da silver muda.
 
-### 5. Gold (Etapa 5)
+### <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExeDNpNHRmMDF2dDlhZnZtbHhjdGFrZHhlcGw2eHV0eXR1Ym5kZzlmaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/2X8oQAALobx6ydWnxn/giphy.gif" alt="dados_9.5" width="20" height="20" /> 5. Gold (Etapa 5)
 
-A gold tem as três tabelas que o dashboard lê, cada uma respondendo perguntas do
-[prd.md](prd.md#3-perguntas-de-negócio-que-o-projeto-responde):
+A gold tem as três tabelas que o dashboard lê, cada uma respondendo perguntas do [prd.md](prd.md#3-perguntas-de-negócio-que-o-projeto-responde):
 
 | Tabela | Linhas | Perguntas |
 |---|---|---|
@@ -131,8 +140,7 @@ A gold tem as três tabelas que o dashboard lê, cada uma respondendo perguntas 
 | `gold.ranking_expansao` | os elegíveis (338 hoje), com a nota de cada critério | P1, P2, P3, P6 |
 | `gold.contexto_macro` | um mês por linha, de jan/2020 até hoje | P7 a P10 |
 
-1. Crie as tabelas com [sql/03_gold.sql](sql/03_gold.sql), pelo *SQL Editor* do Neon ou
-   com o `psql`. O script pode rodar mais de uma vez.
+1. Crie as tabelas com [sql/03_gold.sql](sql/03_gold.sql), pelo *SQL Editor* do Neon ou com o `psql`. O script pode rodar mais de uma vez.
 2. Recalcule a gold a partir da silver, sem chamar as APIs:
 
    ```bash
@@ -146,15 +154,11 @@ A gold tem as três tabelas que o dashboard lê, cada uma respondendo perguntas 
    from gold.ranking_expansao order by posicao_brasil limit 5;
    ```
 
-Pesos, corte de população e anos-base vêm do [config/ranking.toml](config/ranking.toml).
-A gold é recalculada inteira numa transação: se uma checagem falha, a versão anterior
-continua valendo.
+Pesos, corte de população e anos-base vêm do [config/ranking.toml](config/ranking.toml). A gold é recalculada inteira numa transação: se uma checagem falha, a versão anterior continua valendo.
 
-### 6. Automação (Etapa 6)
+### <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExeDNpNHRmMDF2dDlhZnZtbHhjdGFrZHhlcGw2eHV0eXR1Ym5kZzlmaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/2X8oQAALobx6ydWnxn/giphy.gif" alt="dados_9.6" width="20" height="20" /> 6. Automação (Etapa 6)
 
-Toda segunda às 06:00, o n8n compara o último período de cada API com o que está no banco
-e, se houver novidade, roda o pipeline **incremental**: só o que é novo entra na bronze, e a
-silver e a gold são atualizadas em seguida.
+Toda segunda às 06:00, o n8n compara o último período de cada API com o que está no banco e, se houver novidade, roda o pipeline **incremental**: só o que é novo entra na bronze, e a silver e a gold são atualizadas em seguida.
 
 Para rodar o incremental à mão:
 
@@ -162,16 +166,9 @@ Para rodar o incremental à mão:
 python -m src.pipeline --modo incremental
 ```
 
-Para subir o n8n (no Docker ou no Windows sem Docker, com `.\n8n\iniciar_windows.ps1`),
-importar o workflow e ligar o agendamento, siga o [n8n/README.md](n8n/README.md).
+Para subir o n8n (no Docker ou no Windows sem Docker, com `.\n8n\iniciar_windows.ps1`), importar o workflow e ligar o agendamento, siga o [n8n/README.md](n8n/README.md).
 
-![Execução do workflow disparada pelo agendamento do n8n](docs/prints/n8n_execucao_agendada.png)
-
-*Execução de 14/12/2026, disparada pelo agendamento em horário de teste (16:31, no lugar das
-06:00), numa cópia temporária da `dev`: havia IPCA, Selic e dólar novos, o pipeline
-incremental rodou e o lote terminou com `sucesso`.*
-
-### 7. Testes e qualidade
+### <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExeDNpNHRmMDF2dDlhZnZtbHhjdGFrZHhlcGw2eHV0eXR1Ym5kZzlmaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/2X8oQAALobx6ydWnxn/giphy.gif" alt="dados_9.7" width="20" height="20" /> 7. Testes e qualidade
 
 ```bash
 ruff check .
@@ -180,8 +177,7 @@ mypy src
 pytest -q
 ```
 
-O `pytest -q` usa as amostras de `docs/exploracao/amostras/` e não acessa rede nem banco.
-Os testes de gravação na bronze usam a branch `dev` e só rodam se você pedir:
+O `pytest -q` usa as amostras de `docs/exploracao/amostras/` e não acessa rede nem banco. Os testes de gravação na bronze usam a branch `dev` e só rodam se você pedir:
 
 ```bash
 $env:RODAR_INTEGRACAO="1"; pytest -q     # Windows (PowerShell)
@@ -190,19 +186,99 @@ RODAR_INTEGRACAO=1 pytest -q             # Linux/Mac
 
 Esses testes rodam dentro de uma transação desfeita no fim, então nada fica gravado.
 
-## Como usamos IA neste projeto
+---
 
-Planejamos com IA antes de escrever código e registramos o processo:
+## <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNW42MXE1YmRyMW1kM283cDVzaDgwYXNqNWNnZXZ2Y3k1cm5jbXBuMSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/GZOpWWBRQNijCnZ40W/giphy.gif" alt="dados_10" width="30" height="30" /> Estrutura de Pastas do Repositório
 
-- **[agents.md](agents.md):** as regras que qualquer IA segue neste repositório.
-- **[prompts/](prompts/):** os prompts principais de cada etapa, o que a IA entregou e o que
-  nós corrigimos.
+```text
+bussola-radar-expansao-lakehouse-AI/
+├── config/
+│   └── ranking.toml                 # Pesos, corte de população e janelas do ranking
+├── docs/
+│   ├── exploracao/
+│   │   ├── amostras/                # 9 respostas JSON para testes sem rede/banco
+│   │   └── resultados_exploracao.json
+│   ├── prints/                      # Evidências do n8n e do dashboard
+│   ├── visuais/                     # Capa do projeto e fotos do squad (team/)
+│   ├── cronograma.md                # Divisão semanal e frentes do squad
+│   └── exploracao_apis.md           # Os 11 achados reais das APIs IBGE e BCB
+├── n8n/
+│   ├── Dockerfile                   # n8n 2.x + Node 24 + Python venv
+│   ├── docker-compose.yml
+│   ├── iniciar_windows.ps1          # Opção local no Windows sem Docker
+│   ├── radar_expansao_semanal.json  # Workflow exportado (17 nós)
+│   └── README.md
+├── prompts/                         # Registro do processo com IA (Etapas 1 a 6)
+├── sql/
+│   ├── 01_schemas_bronze.sql        # Schemas e tabelas append-only da bronze
+│   ├── 02_silver.sql                # Modelo estrela + controle_carga
+│   └── 03_gold.sql                  # Tabelas analíticas + grant app_leitura
+├── src/
+│   ├── app/                         # Dashboard Streamlit (Etapa 7)
+│   ├── exploracao/                  # explorar_apis.py (Etapa 2)
+│   ├── ingestao/                    # http.py, ibge.py, bcb.py, bronze.py, incremental.py
+│   ├── transformacao/               # silver.py e gold.py
+│   ├── config.py                    # Leitura do .env e config/ranking.toml
+│   ├── db.py                        # Engine SQLAlchemy (psycopg2)
+│   └── pipeline.py                  # CLI único (--modo, --origem, --etapas)
+├── tests/                           # 132 testes unitários + 13 de integração
+├── .env.example
+├── agents.md                        # Regras da casa para qualquer IA
+├── CLAUDE.md                        # Importa agents.md automaticamente
+├── prd.md                           # Requisitos de negócio e perguntas P1–P10
+├── pyproject.toml                   # Configuração do Ruff, Mypy (--strict) e Pytest
+├── requirements.txt
+├── requirements-dev.txt
+└── spec.md                          # Especificação técnica completa
+```
 
-*(Esta seção ganha o balanço final na Etapa 8.)*
+---
 
-## Squad
+## <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExbjNsbTJxZjE3enBqaXdkazhmd2tvaHk3OHYwbDJnd2lobzU2bHVnNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/d6uGi1NwMjClVJTZBH/giphy.gif" alt="dados_11" width="30" height="30" /> Equipe — Squad LegoDados
 
-- Marlon Santana da Silva Vargas
-- Heitor Graciani Nogueira
-- Guilherme Sobral Santos
-- Micael José de Lima
+<table align="center">
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/visuais/team/Micael.jpeg" width="120px;" alt="Foto de Micael José de Lima"/><br />
+      <strong>Micael José de Lima</strong><br />
+      <sub>Engenheiro de dados </sub><br /><br />
+      <a href="https://github.com/micaellimaj"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub Micael"/></a>
+      <a href="https://www.linkedin.com/in/micael-lima-data-analytics-ia-engineer/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn Micael"/></a>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/visuais/team/Guilherme.jpeg" width="120px;" alt="Foto de Guilherme Sobral Santos"/><br />
+      <strong>Guilherme Sobral Santos</strong><br />
+      <sub>Engenheiro de dados </sub><br /><br />
+      <a href="https://github.com/Sobral-git"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub Guilherme"/></a>
+      <a href="https://www.linkedin.com/in/guilherme-sobral-santos/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn Guilherme"/></a>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/visuais/team/Heitor.jpeg" width="120px;" alt="Foto de Heitor Graciani Nogueira"/><br />
+      <strong>Heitor Graciani Nogueira</strong><br />
+      <sub>Engenheiro de dados </sub><br /><br />
+      <a href="https://github.com/heitorgraciani"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub Heitor"/></a>
+      <a href="https://www.linkedin.com/in/heitor-graciani-nogueira-35201b10a/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn Heitor"/></a>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/visuais/team/Marlom.jpeg" width="120px;" alt="Foto de Marlon Santana da Silva Vargas"/><br />
+      <strong>Marlon Santana da Silva Vargas</strong><br />
+      <sub>Engenheiro de dados </sub><br /><br />
+      <a href="https://github.com/Mssvargas"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub Marlon"/></a>
+      <a href="https://www.linkedin.com/in/marlonssv/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn Marlon"/></a>
+    </td>
+  </tr>
+</table>
+
+### <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExaWM4OTI4cHBvM3E0YjZrYWUxMGRvaHloNG14NHRtcmFxODd0bGd3dyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/2ERQJUhiqRRU2vQ7wk/giphy.gif" alt="dados_11.1" width="20" height="20" /> Agradecimentos
+Agradecimentos à **Xperiun** pela proposta prática do Projeto Integrador 2 e a todo o **Squad LegoDados** pela colaboração contínua entre planejamento, engenharia de dados, qualidade de código e automação.
+
+<p align="center">
+  <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExamY0YXhrNXNqdDI2YzcxOGQyN2I4ZmFwZjh2cXg2M2s5dW1ycWJobSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT1R9BwVj5mkcEZRkY/giphy.gif" alt="Agradecimentos" width="60%" />
+</p>
+
+<br />
+<p align="center">
+  <kbd>
+    <b>🧱 Bloco por bloco, dado por dado: neste Natal, o Squad LegoDados entrega engenharia, IA e inteligência geográfica para transformar potencial de mercado em expansão real. 🎄</b>
+  </kbd>
+</p>
