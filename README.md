@@ -58,131 +58,14 @@ O Lakehouse roda no **Neon** (PostgreSQL serverless) dividido nos schemas `bronz
 
 | Etapa | Status | Resumo e Onde |
 |---|---|---|
-| **1. Planejamento com IA** | ✅ Mesclada na `main` (PR #1) | [prd.md](prd.md) · [spec.md](spec.md) · [agents.md](agents.md) · [config/ranking.toml](config/ranking.toml) |
-| **2. Exploração das APIs** | ✅ Feita (24/11) e mesclada (PR #2) | 23 chamadas reais, 9 amostras e 11 achados em [docs/exploracao_apis.md](docs/exploracao_apis.md) |
-| **3. Camada Bronze** | ✅ Carga oficial na `production` (29/11) | 71 chamadas, ~32 MB JSON (~8 MB em disco), lote `sucesso`; cópia na `dev` ([sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/)) |
-| **4. Camada Silver** | ✅ Mesclada (PR #5) · 🟡 Validada na `dev` | 5.571 municípios, 250.672 fatos municipais e 4.958 macro na carga de 30/11 (4.972 após incremental de 07/12). Falta aplicar na `production` ([sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py)) |
-| **5. Camada Gold** | ✅ Mesclada (PR #6) · 🟡 Validada na `dev` | 338 elegíveis; Top 5: **Itajaí-SC (86,8), Betim-MG (84,6), Osasco-SP (83,6), Sorocaba-SP (81,9) e Barueri-SP (81,7)**; 84 meses macro. Falta aplicar na `production` ([sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py)) |
-| **6. Automação n8n** | ✅ Mesclada (PR #7) · 🟡 Validada na `dev` | Modo incremental (5 chamadas em 19s na `dev`) + workflow de 17 nós (Docker e Windows sem Docker) + print manual. Falta ligar agendamento na `production` e capturar print agendado ([n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py)) |
-| **7. Dashboard Streamlit** | ⏳ Pendente | Usuário `app_leitura` + 5 páginas em `src/app/` + deploy no Streamlit Cloud |
-| **8. GitHub, README & Pitch** | 🔁 Em andamento contínuo | Este arquivo, consolidação de `prompts/` e pitch executivo de até 6 slides |
-
-O squad se alinha semanalmente às segundas-feiras às 21h. Prazo, frentes, marcos e riscos: [docs/cronograma.md](docs/cronograma.md).
-
----
-
-## <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExYTF5N3c1MzBmZG9sZDB4MnY2eXMzd3h6Y2U5Y2NjYXRseDI0NTliZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/IKYAori8HlbcMknPbS/giphy.gif" alt="dados_4" width="30" height="30" /> Decisões Técnicas de Engenharia
-
-- **Imutabilidade da Bronze (Cofre Append-Only):** `bronze.resposta_api` armazena o `payload` em `jsonb` exatamente como veio da API, acompanhado de `hash_payload` (SHA-256). Triggers no PostgreSQL (`tg_resposta_api_append_only` e `tg_resposta_api_sem_truncate`) bloqueiam `UPDATE`, `DELETE` e `TRUNCATE`. Qualquer correção de dado acontece na Silver.
-- **Resiliência e Lotes nas APIs (IBGE & BCB):**
-  - O IBGE retorna HTTP `500` genérico ao pedir todos os anos × todos os municípios; o coletor ([src/ingestao/ibge.py](src/ingestao/ibge.py)) divide em lotes de **1 agregado + 1 ano + `N6[all]`** e faz *fallback* automático para **27 chamadas por UF** caso ocorra erro `5xx`.
-  - O BCB exige `dataInicial` e `dataFinal` com no máximo 10 anos; o coletor ([src/ingestao/bcb.py](src/ingestao/bcb.py)) usa janelas de **1 ano civil**, divide a janela ao meio em caso de HTTP `502` persistente e, apenas no modo incremental, trata HTTP `404` (*Value(s) not found*, comum em fins de semana) como "nada novo".
-  - Cliente HTTP único ([src/ingestao/http.py](src/ingestao/http.py)) com `timeout=120s`, 3 retentativas (`2s`, `4s`, `8s`) e `Cache-Control: no-cache` para evitar `304` sem corpo no BCB.
-- **Silver Transacional, Marca d'Água e PIB Negativo Oficial:**
-  - Carga via `COPY` em tabela temporária + `INSERT ... ON CONFLICT DO UPDATE` condicionado a `id_resposta_bronze` mais recente, controlada por marca d'água em `silver.controle_carga`.
-  - Todas as checagens de qualidade (contagem de municípios igual à API, zero fatos órfãos, população e área $> 0$, zero duplicatas) rodam na **mesma transação**.
-  - Na exploração real, o PIB municipal de **Guamaré-RN (2012)** veio oficial como **$-19.046$ mil R$** (consumo intermediário maior que a produção em polo de petróleo). A Silver mantém o valor com aviso em log, e a Gold anula o crescimento real do PIB quando a razão é não positiva.
-- **Recálculo Atômico da Gold & Parâmetros Externos:**
-  - As 3 tabelas da Gold são recalculadas integralmente dentro de uma transação única (`DELETE` + `COPY` + 6 checagens de qualidade antes do commit), lendo pesos, cortes e anos-base exclusivamente de [config/ranking.toml](config/ranking.toml).
-- **Isolamento `dev` vs. `production` no Neon & n8n Portável:**
-  - O `.env` separa `DATABASE_URL_DEV` e `DATABASE_URL_PRODUCTION`, mantendo `DATABASE_URL=${DATABASE_URL_DEV}` por padrão e instruindo conferência via `show neon.branch_id;`.
-  - O workflow do n8n ([n8n/radar_expansao_semanal.json](n8n/radar_expansao_semanal.json)) lê `RADAR_COMANDO_PIPELINE` do ambiente, rodando de forma idêntica tanto no Docker ([n8n/docker-compose.yml](n8n/docker-compose.yml)) quanto no Windows sem Docker ([n8n/iniciar_windows.ps1](n8n/iniciar_windows.ps1)).
-
----
-
-## <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExMHQ0Z3MybWZ5amhjMGhneWFhYTVmM2dudzJlbTRxcHY0ejhrYzcwdyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/YW4zs0HFfPKs4kX9H7/giphy.gif" alt="dados_5" width="30" height="30" /> Modelo de Dados (Bronze, Silver e Gold)
-
-### <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW02ODRiOGs0bHlwNDduYWNqYzF0bmRlM3M1NTVlcjNxbnMzMmQyOSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/CBc1HQ44P0uXYIBUai/giphy.gif" alt="dados_5.1" width="20" height="20" /> Camadas e Tabelas (DDL em [sql/](sql/))
-
-| Camada | Tabela | Propósito | DDL |
-|---|---|---|---|
-| **Bronze** | `bronze.lote_ingestao` | Registro de cada execução (`modo`, `origem_disparo`, `status`, `qtd_chamadas`, erros) | [01_schemas_bronze.sql](sql/01_schemas_bronze.sql) |
-| **Bronze** | `bronze.resposta_api` | JSON bruto intacto (`jsonb`), `parametros`, `url`, `hash_payload` e `id_resposta` (chave de linhagem) | [01_schemas_bronze.sql](sql/01_schemas_bronze.sql) |
-| **Silver** | `silver.dim_regiao` / `silver.dim_uf` | Regiões (5) e Estados (27) do IBGE | [02_silver.sql](sql/02_silver.sql) |
-| **Silver** | `silver.dim_municipio` | 5.571 municípios (UF extraída via região imediata/intermediária, suportando `microrregiao` nula) | [02_silver.sql](sql/02_silver.sql) |
-| **Silver** | `silver.dim_calendario` | Calendário diário de `01/01/2001` a `31/12/2030` | [02_silver.sql](sql/02_silver.sql) |
-| **Silver** | `silver.fato_indicador_municipal` | Formato longo `(id_municipio, ano, indicador)` para `populacao`, `pib` e `area_km2` | [02_silver.sql](sql/02_silver.sql) |
-| **Silver** | `silver.fato_indicador_macro` | Formato longo `(data, indicador)` para `selic_meta`, `cambio_dolar` e `ipca_mensal` | [02_silver.sql](sql/02_silver.sql) |
-| **Silver** | `silver.controle_carga` | Marca d'água (`ultimo_id_resposta`) para processamento incremental | [02_silver.sql](sql/02_silver.sql) |
-| **Gold** | `gold.indicadores_municipio` | 5.571 linhas com população, crescimento, PIB per capita, densidade, porte e elegibilidade | [03_gold.sql](sql/03_gold.sql) |
-| **Gold** | `gold.ranking_expansao` | 338 municípios elegíveis com notas por critério, `nota_final` e posições BR/UF/Região | [03_gold.sql](sql/03_gold.sql) |
-| **Gold** | `gold.contexto_macro` | Evolução mensal (jan/2020 até hoje) de Selic, câmbio, IPCA 12m e `sinal_momento` | [03_gold.sql](sql/03_gold.sql) |
-
-### <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW02ODRiOGs0bHlwNDduYWNqYzF0bmRlM3M1NTVlcjNxbnMzMmQyOSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/CBc1HQ44P0uXYIBUai/giphy.gif" alt="dados_5.2" width="20" height="20" /> Mapeamento das Perguntas de Negócio (`prd.md`)
-
-| # | Pergunta | Tabela Gold | Tela do Streamlit |
-|---|---|---|---|
-| **P1** | Se a rede abrir 5 academias no próximo ano, quais municípios são os melhores candidatos, e por quê? | `gold.ranking_expansao` | Ranking |
-| **P2** | Quais são os 10 municípios de maior potencial em cada estado ou região? | `gold.ranking_expansao` | Ranking (filtro UF / região) |
-| **P3** | Quais cidades com mais de 100 mil habitantes combinam alta densidade e alta renda (notas > 50)? | `gold.ranking_expansao` | Densidade × renda |
-| **P4** | Quais cidades com mais de 100 mil habitantes têm PIB per capita acima da média do próprio estado? | `gold.indicadores_municipio` | Município |
-| **P5** | Quais cidades com mais de 100 mil habitantes mais cresceram em população desde 2024? | `gold.indicadores_municipio` | Município |
-| **P6** | Qual região concentra mais municípios entre os 50 primeiros do ranking? | `gold.ranking_expansao` | Ranking |
-| **P7** | A Selic subiu ou caiu nos últimos 12 meses? Financiar obra e equipamentos está mais caro? | `gold.contexto_macro` | Cenário econômico |
-| **P8** | A inflação (IPCA em 12 meses) está acelerando? A renda do aluno está sendo apertada? | `gold.contexto_macro` | Cenário econômico |
-| **P9** | O dólar subiu nos últimos 12 meses? Montar uma unidade ficou mais caro? | `gold.contexto_macro` | Cenário econômico |
-| **P10** | O momento econômico favorece expandir agora ou esperar? | `gold.contexto_macro` | Cenário econômico |
-
----
-
-## <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbmplZXQ0ZXpxOWducmZuYzRoOW1ydHZqMWw1cWhmbmFveXV3NWI0MyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/ibR3MmyluJ83F9KwoU/giphy.gif" alt="dados_6" width="30" height="30" /> Como Usamos IA Neste Projeto
-
-Adotamos desenvolvimento orientado à especificação (*spec-driven*) antes de escrever código, mantendo rastreabilidade completa do que a IA produziu e do que foi corrigido pelo squad:
-
-- **[agents.md](agents.md)** (e [CLAUDE.md](CLAUDE.md)): manual de regras de engenharia, convenções de nomes em português sem acento, restrições de segurança (zero segredos no código/Git, proibição de alterar a bronze ou testar na `production`) e padrão de commits/PRs.
-- **[prompts/](prompts/):** registro honesto por etapa (`01_planejamento.md` a `06_n8n.md`) documentando o prompt usado, o que a IA entregou e **os ajustes humanos feitos** (ex.: mudança de farmácias para academias, troca de Supabase para Neon, correção de `KeyError` na UF por `microrregiao` nula, tratamento de `304`/`404` no BCB e PIB municipal negativo).
-
-*(Balanço final consolidado e `prompts/07_streamlit.md` / `08_readme.md`: `[Em breve]` na conclusão das Etapas 7 e 8.)*
-
----
-
-## <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExZDM2OGVhdWJnZ2ZqYWxmZjE5eDQzajIzMWVjNzJpYWs2c2FhdnQwYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/QoVfQlYfpr1O2NBtfb/giphy.gif" alt="dados_7" width="30" height="30" /> Fluxo Colaborativo, Git & Boas Práticas de Engenharia
-
-### <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExdnZ4YzV2czFuNnNta3h2bDQ1aGRxcHN6c3NyMnZnbDM0MnV0cmdkNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/APsj6I3pHHHmaKITVK/giphy.gif" alt="dados_7.1" width="20" height="20" /> Estratégia de Branches & Pull Requests
-- **Branches dedicadas por etapa:** nenhuma alteração vai direto para a `main`. Cada etapa nasce em sua própria branch, que permanece preservada no repositório como registro histórico:
-  - `feature/Etapa-1-Planejamento-com-IA` (PR #1 — mesclado em 30/11)
-  - `feature/Etapa-2-Exploracao-das-APIs` (PR #2 — mesclado em 30/11)
-  - `feature/Etapa-3-Camada-Bronze` (PRs #3 e #4 — mesclados em 01/12 e 06/12)
-  - `feature/Etapa-4-Camada-Silver` (PR #5 — mesclado em 06/12)
-  - `feature/Etapa-5-Camada-Gold` (PR #6 — mesclado em 07/12)
-  - `feature/Etapa-6-Automacao-n8n` (PR #7 — mesclado em 07/12)
-  - `Etapa-8-readme` (evolução do README e documentação executiva)
-- **Revisão por pares & Merge Commit:** todos os PRs passam por revisão de outro integrante do squad e são integrados com **merge commit** (nunca *squash*), preservando os commits individuais no histórico.
-- **Alinhamento com o banco:** branches de desenvolvimento testam exclusivamente na branch `dev` do Neon (`br-raspy-darkness-…`); a branch `production` (`br-aged-frost-…`) recebe apenas cargas oficiais combinadas.
-
-### <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExdnZ4YzV2czFuNnNta3h2bDQ1aGRxcHN6c3NyMnZnbDM0MnV0cmdkNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/APsj6I3pHHHmaKITVK/giphy.gif" alt="dados_7.2" width="20" height="20" />  Padrão de Commits Descritivos
-Seguimos o padrão **Conventional Commits** em português e no imperativo (`<tipo>(<escopo>): <o que muda>`). Exemplos reais extraídos do `git log` deste repositório:
-
-- `d60f853` — `feat(sql): cria tabelas da gold`
-- `83cff89` — `feat(gold): calcula indicadores, ranking e contexto macro a partir da silver`
-- `4cd681c` — `feat(ingestao): aceita janela sem dado do BCB na carga incremental`
-- `d61484b` — `fix(n8n): usa Node 24 na imagem, minimo exigido pelo n8n 2.x`
-- `381c006` — `test(silver): testa conversoes e achatamento com as amostras`
-- `b620e11` — `docs(spec): registra PIB negativo, area com 3 casas e --etapas`
-
-### <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExdnZ4YzV2czFuNnNta3h2bDQ1aGRxcHN6c3NyMnZnbDM0MnV0cmdkNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/APsj6I3pHHHmaKITVK/giphy.gif" alt="dados_7.3" width="20" height="20" />  Quality Gates Antes do Merge
-Antes de abrir ou aprovar qualquer PR, o código precisa passar integralmente em:
-- `ruff check .` (linting com regras `E`, `F`, `I`, `UP`, `B`, `SIM`)
-- `ruff format --check .` (formatação padronizada em 100 colunas)
-- `mypy src` (tipagem estrita com `strict = true`)
-- `pytest -q` (**132 testes unitários** sem rede e sem banco usando as amostras de `docs/exploracao/amostras/`, além de **13 testes de integração** opcionais com `RODAR_INTEGRACAO=1` em transação com *rollback*)
-
----
-
-## <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmJrYW9jZzdidDhoN3ZwZzE1NmNmeWNoaWVhY3o5c2g4b2M5d2pwdSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/UdscJ9GmPdN7R5A0wI/giphy.gif" alt="dados_8" width="30" height="30" /> Dashboard Streamlit & Entregáveis Executivos (Etapas 7 e 8)
-
-- **Link público no Streamlit Cloud:** `[Em breve — Etapa 7]`
-- **Pitch Executivo (até 6 slides):** `[Em breve — Etapa 8]`
-
-| Tela Planejada ([spec.md §7](spec.md#7-dashboard-streamlit)) | Perguntas Atendidas | Prévia |
-|---|---|---|
-| **Ranking** (Top 20, Top 5 destacado, filtros UF/região/porte) | P1, P2, P6 | `[Em breve]` |
-| **Densidade × Renda** (dispersão dos elegíveis com quadrante destacado) | P3 | `[Em breve]` |
-| **Município** (indicadores individuais e comparação com a média da UF) | P4, P5 | `[Em breve]` |
-| **Cenário Econômico** (sinal do momento + Selic, IPCA 12m e dólar) | P7 a P10 | `[Em breve]` |
-| **Como o Ranking Funciona** (critérios, pesos, limitações e última atualização) | Transparência | `[Em breve]` |
-
----
+| 1. Planejamento com IA | ✅ Feito e mesclado (PR #1) | [prd.md](prd.md) · [spec.md](spec.md) · [agents.md](agents.md) |
+| 2. Exploração das APIs | ✅ Feita (24/11) | [docs/exploracao_apis.md](docs/exploracao_apis.md) |
+| 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental entrou na Etapa 6 e atualizou a `production` em 14/12 (20 chamadas). | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
+| 4. Camada silver | ✅ Mesclada (PR #5). Carregada na `dev` (30/11): 5.571 municípios, 250.672 fatos municipais e 4.958 macro, com as checagens passando. Carga na `production` em 14/12, com as mesmas contagens da `dev`. | [sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py) |
+| 5. Camada gold | ✅ Mesclada (PR #6). Carregada na `dev` (07/12): 338 elegíveis, top 5 Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP, checagens passando. Carga na `production` em 14/12, com conteúdo idêntico ao da `dev`. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
+| 6. Automação n8n | ✅ Mesclada (PR #7). Na `dev` (14/12): execução disparada pelo agendamento, pelo caminho completo, em horário de teste. Falta ligar na `production`. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
+| 7. Dashboard Streamlit | ⏳ Pendente | — |
+| 8. GitHub e README | 🔁 Contínua | este arquivo |
 
 ## <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWNudXA2aXQ4czczYzh6bjF1MW9lemk1dWs3enVybHMyNXE3N24xMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/Jx3kkMqtQbfPlVbKVR/giphy.gif" alt="dados_8" width="30" height="30" /> Evidências de Execução
 

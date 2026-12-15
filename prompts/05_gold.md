@@ -73,3 +73,27 @@
     a Selic caiu 1,25 p.p. e o dólar caiu 4,8%, mas o IPCA em 12 meses estava em 4,63%,
     acima do teto de 4,5%.
 - *(Marlon: acrescentar aqui o que você conferiu na revisão.)*
+
+## Carga da silver e da gold na `production`
+
+- **Quem:** Marlon Vargas
+- **Data:** 14/12/2026
+- **Ferramenta:** Claude Code
+
+### Prompt
+
+> pode carregar na production
+
+### O que a IA entregou
+
+- Tabelas criadas com `sql/02_silver.sql` e `sql/03_gold.sql`.
+- Bronze atualizada com `--modo incremental --etapas bronze`: 20 chamadas, lote `sucesso`.
+- Silver e gold com `--modo completo --etapas silver gold`, checagens passando.
+- Contagens da silver e da gold iguais às da `dev`; conteúdo das três tabelas da gold
+  idêntico.
+
+### O que precisamos ajustar
+
+- A silver avisa 1 PIB municipal menor ou igual a zero (município 2404507, 2012), mantido
+  como veio do IBGE.
+- O n8n continua apontando para a `dev`.
