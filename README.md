@@ -71,8 +71,8 @@ O Lakehouse roda no **Neon** (PostgreSQL serverless) dividido nos schemas `bronz
 
 | Evidência | Descrição |
 |---|---|
+| ![Execução do workflow disparada pelo agendamento do n8n](docs/prints/n8n_execucao_agendada.png) | **Execução de 14/12/2026 (disparada pelo agendamento):** o workflow rodou sozinho pelo caminho completo: havia IPCA, Selic e dólar novos, o pipeline incremental rodou e o lote terminou com `sucesso`. Teste feito às 16:31, numa cópia temporária da `dev`; o agendamento do workflow segue às segundas, 06:00. |
 | ![Execução bem-sucedida do workflow no n8n](docs/prints/n8n_execucao_sucesso.png) | **Execução de 07/12/2026 (disparada à mão):** o banco estava em dia e o workflow encerrou em *"Nada novo"* após comparar as 5 APIs com o Neon. |
-| `[Em breve]` | **Execução agendada do n8n na `production` (segunda-feira às 06:00):** captura mostrando o disparo automático semanal e atualização das camadas. |
 | `[Em breve]` | **Carga oficial Silver e Gold na `production`:** validação das contagens finais e linhagem no banco de produção. |
 
 ---
