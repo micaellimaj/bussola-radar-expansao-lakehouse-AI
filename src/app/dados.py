@@ -1,8 +1,7 @@
-
 import pandas as pd
 import streamlit as st
-
 from sqlalchemy import Engine, text
+
 from src.db import criar_engine
 
 
@@ -20,10 +19,7 @@ def consultar_dados(query: str) -> pd.DataFrame:
     engine = obter_engine()
 
     with engine.connect() as conexao:
-        df = pd.read_sql_query(
-            text(query),
-            conexao
-        )
+        df = pd.read_sql_query(text(query), conexao)
 
     return df
 

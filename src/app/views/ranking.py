@@ -17,7 +17,9 @@ def calcular_concentracao_regional(ranking: pd.DataFrame) -> pd.DataFrame:
     contagem = observadas.reindex(regioes, fill_value=0)
     resultado = contagem.rename("municipios").rename_axis("regiao").reset_index()
     resultado["participacao_pct"] = resultado["municipios"] / len(top) * 100 if len(top) else 0.0
-    return resultado.sort_values(["municipios", "regiao"], ascending=[False, True]).reset_index(drop=True)
+    return resultado.sort_values(["municipios", "regiao"], ascending=[False, True]).reset_index(
+        drop=True
+    )
 
 
 def exibir_concentracao_regional(ranking: pd.DataFrame) -> None:
@@ -37,22 +39,50 @@ def exibir_concentracao_regional(ranking: pd.DataFrame) -> None:
         f"{maior} de {total} municípios por região líder "
         f"({formatar_numero(maior / total * 100, 1)}%)."
     )
-    fig = px.bar(dados, x="municipios", y="regiao", orientation="h",
-                 labels={"municipios": "Municípios", "regiao": "Região",
-                         "participacao_pct": "Participação (%)"},
-                 text="municipios", hover_data={"participacao_pct": ":.1f"})
-    fig.update_traces(marker_color=[COR_DESTAQUE if n == maior else COR_COMPARACAO
-                                    for n in dados["municipios"]],
-                      textposition="outside", cliponaxis=False)
-    fig.update_layout(height=300, showlegend=False, separators=",.",
-                      margin=dict(l=10, r=25, t=10, b=15), yaxis_title=None)
+    fig = px.bar(
+        dados,
+        x="municipios",
+        y="regiao",
+        orientation="h",
+        labels={
+            "municipios": "Municípios",
+            "regiao": "Região",
+            "participacao_pct": "Participação (%)",
+        },
+        text="municipios",
+        hover_data={"participacao_pct": ":.1f"},
+    )
+    fig.update_traces(
+        marker_color=[COR_DESTAQUE if n == maior else COR_COMPARACAO for n in dados["municipios"]],
+        textposition="outside",
+        cliponaxis=False,
+    )
+    fig.update_layout(
+        height=300,
+        showlegend=False,
+        separators=",.",
+        margin=dict(l=10, r=25, t=10, b=15),
+        yaxis_title=None,
+    )
     fig.update_xaxes(range=[0, max(1, maior * 1.2)], dtick=1 if maior < 5 else None, showgrid=False)
-    fig.update_yaxes(categoryorder="array", categoryarray=dados["regiao"].tolist(), autorange="reversed")
+    fig.update_yaxes(
+        categoryorder="array", categoryarray=dados["regiao"].tolist(), autorange="reversed"
+    )
     st.plotly_chart(fig, key="ranking_p6")
-    st.dataframe(dados.rename(columns={"regiao": "Região", "municipios": "Municípios",
-                                      "participacao_pct": "Participação (%)"}), hide_index=True,
-                 column_config={"Participação (%)": st.column_config.NumberColumn(format="%.1f")})
-    st.caption("Participação = municípios da região no Top 50 ÷ total de municípios no Top 50 nacional.")
+    st.dataframe(
+        dados.rename(
+            columns={
+                "regiao": "Região",
+                "municipios": "Municípios",
+                "participacao_pct": "Participação (%)",
+            }
+        ),
+        hide_index=True,
+        column_config={"Participação (%)": st.column_config.NumberColumn(format="%.1f")},
+    )
+    st.caption(
+        "Participação = municípios da região no Top 50 ÷ total de municípios no Top 50 nacional."
+    )
 
 
 def exibir_ranking(
@@ -65,9 +95,7 @@ def exibir_ranking(
         st.warning("Nenhum município elegível encontrado para os filtros selecionados.")
     else:
         df_top = df_ranking_filtrado.head(top_n).copy()
-        df_top["municipio_uf"] = (
-            df_top["nome_municipio"] + " - " + df_top["sigla_uf"]
-        )
+        df_top["municipio_uf"] = df_top["nome_municipio"] + " - " + df_top["sigla_uf"]
 
         # Narrativa executiva: até cinco candidatos do recorte.
         nomes_top_5 = df_top["municipio_uf"].head(5).tolist()
@@ -79,10 +107,7 @@ def exibir_ranking(
         )
 
         # Gráfico: todas as configurações são aplicadas antes da renderização.
-        cores = [
-            COR_DESTAQUE if i < 5 else COR_COMPARACAO
-            for i in range(len(df_top))
-        ]
+        cores = [COR_DESTAQUE if i < 5 else COR_COMPARACAO for i in range(len(df_top))]
         fig_ranking = px.bar(
             df_top,
             x="nota_final",

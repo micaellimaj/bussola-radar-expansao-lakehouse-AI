@@ -11,9 +11,7 @@ def exibir_kpis(df_indicadores_filtrado: pd.DataFrame, df_ranking_filtrado: pd.D
     total_municipios = len(df_indicadores_filtrado)
     total_elegiveis = len(df_ranking_filtrado)
     total_estados = df_ranking_filtrado["sigla_uf"].nunique()
-    taxa_elegibilidade = (
-        total_elegiveis / total_municipios * 100 if total_municipios else 0.0
-    )
+    taxa_elegibilidade = total_elegiveis / total_municipios * 100 if total_municipios else 0.0
 
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Municípios analisados", formatar_numero(total_municipios))

@@ -5,12 +5,7 @@ import pandas as pd
 
 def formatar_numero(valor: int | float, casas: int = 0) -> str:
     """Formata números com separadores brasileiros."""
-    return (
-        f"{valor:,.{casas}f}"
-        .replace(",", "X")
-        .replace(".", ",")
-        .replace("X", ".")
-    )
+    return f"{valor:,.{casas}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def formatar_indicador(valor, casas=0, prefixo="", sufixo="") -> str:

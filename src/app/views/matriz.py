@@ -8,9 +8,7 @@ from src.app.constantes import COR_DESTAQUE
 from src.app.utils import formatar_numero
 
 
-def calcular_corte_nacional(
-    ranking: pd.DataFrame, coluna_valor: str, coluna_nota: str
-) -> float:
+def calcular_corte_nacional(ranking: pd.DataFrame, coluna_valor: str, coluna_nota: str) -> float:
     """Localiza a fronteira da nota 50 nos valores originais da Gold."""
     baixos = ranking.loc[ranking[coluna_nota] <= 50, coluna_valor]
     altos = ranking.loc[ranking[coluna_nota] > 50, coluna_valor]
@@ -51,21 +49,39 @@ def criar_grafico_matriz(
 
     fig = go.Figure()
     fig.add_shape(
-        type="rect", xref="x", yref="y",
-        x0=corte_densidade, x1=x_max, y0=corte_pib, y1=y_max,
-        fillcolor="rgba(15, 118, 110, 0.10)", line_width=0, layer="below",
+        type="rect",
+        xref="x",
+        yref="y",
+        x0=corte_densidade,
+        x1=x_max,
+        y0=corte_pib,
+        y1=y_max,
+        fillcolor="rgba(15, 118, 110, 0.10)",
+        line_width=0,
+        layer="below",
     )
     fig.add_vline(x=corte_densidade, line_dash="dash", line_color="#94A3B8")
     fig.add_hline(y=corte_pib, line_dash="dash", line_color="#94A3B8")
     fig.add_annotation(
-        x=x_max, y=y_max, xanchor="right", yanchor="top",
-        text="Q1 · Denso e rico", showarrow=False,
-        font=dict(color=COR_DESTAQUE, size=13), xshift=-8, yshift=-8,
+        x=x_max,
+        y=y_max,
+        xanchor="right",
+        yanchor="top",
+        text="Q1 · Denso e rico",
+        showarrow=False,
+        font=dict(color=COR_DESTAQUE, size=13),
+        xshift=-8,
+        yshift=-8,
     )
 
     campos_hover = [
-        "municipio_uf", "posicao_brasil", "populacao", "nota_final",
-        "nota_densidade", "nota_poder_compra", "quadrante",
+        "municipio_uf",
+        "posicao_brasil",
+        "populacao",
+        "nota_final",
+        "nota_densidade",
+        "nota_poder_compra",
+        "quadrante",
     ]
     hover = (
         "<b>%{customdata[0]}</b><br>Ranking Brasil: %{customdata[1]}"
@@ -81,25 +97,36 @@ def criar_grafico_matriz(
     for grupo, destaque in [(matriz.iloc[5:], False), (matriz.head(5), True)]:
         if grupo.empty:
             continue
-        fig.add_trace(go.Scatter(
-            x=grupo[x], y=grupo[y],
-            mode="markers+text" if destaque else "markers",
-            name="Top 5 do recorte" if destaque else "Demais elegíveis",
-            text=grupo["municipio_uf"] if destaque else None,
-            textposition=["top center", "bottom center", "middle right",
-                          "middle left", "top center"][:len(grupo)] if destaque else None,
-            textfont=dict(size=11, color=COR_DESTAQUE),
-            marker=dict(
-                color=COR_DESTAQUE if destaque else "#94A3B8",
-                size=12 if destaque else 7,
-                opacity=1 if destaque else 0.55,
-                line=dict(width=1, color="#FFFFFF") if destaque else dict(width=0),
-            ),
-            customdata=grupo[campos_hover].to_numpy(),
-            hovertemplate=hover,
-        ))
+        fig.add_trace(
+            go.Scatter(
+                x=grupo[x],
+                y=grupo[y],
+                mode="markers+text" if destaque else "markers",
+                name="Top 5 do recorte" if destaque else "Demais elegíveis",
+                text=grupo["municipio_uf"] if destaque else None,
+                textposition=[
+                    "top center",
+                    "bottom center",
+                    "middle right",
+                    "middle left",
+                    "top center",
+                ][: len(grupo)]
+                if destaque
+                else None,
+                textfont=dict(size=11, color=COR_DESTAQUE),
+                marker=dict(
+                    color=COR_DESTAQUE if destaque else "#94A3B8",
+                    size=12 if destaque else 7,
+                    opacity=1 if destaque else 0.55,
+                    line=dict(width=1, color="#FFFFFF") if destaque else dict(width=0),
+                ),
+                customdata=grupo[campos_hover].to_numpy(),
+                hovertemplate=hover,
+            )
+        )
     fig.update_layout(
-        height=580, separators=",.",
+        height=580,
+        separators=",.",
         margin=dict(l=10, r=20, t=25, b=20),
         legend=dict(orientation="h", yanchor="bottom", y=1.02),
         xaxis_title="Densidade demográfica (hab/km²)",
@@ -165,10 +192,19 @@ def exibir_matriz(ranking_nacional: pd.DataFrame, ranking_filtrado: pd.DataFrame
             "As notas são percentis nacionais entre os elegíveis. "
             "Os filtros não alteram os cortes nem a classificação."
         )
-        contagem = matriz["quadrante"].value_counts().reindex([
-            "Q1 — Denso e rico", "Q2 — Alto PIB per capita",
-            "Q3 — Ambos os critérios até 50", "Q4 — Alta densidade",
-        ], fill_value=0)
+        contagem = (
+            matriz["quadrante"]
+            .value_counts()
+            .reindex(
+                [
+                    "Q1 — Denso e rico",
+                    "Q2 — Alto PIB per capita",
+                    "Q3 — Ambos os critérios até 50",
+                    "Q4 — Alta densidade",
+                ],
+                fill_value=0,
+            )
+        )
         st.dataframe(
             contagem.rename("Municípios").rename_axis("Quadrante").reset_index(),
             hide_index=True,
@@ -180,16 +216,20 @@ def exibir_matriz(ranking_nacional: pd.DataFrame, ranking_filtrado: pd.DataFrame
         st.info("Nenhum município atende simultaneamente aos dois critérios neste recorte.")
         return
     colunas = {
-        "posicao_brasil": "Ranking Brasil", "nome_municipio": "Município",
-        "sigla_uf": "UF", "populacao": "População",
+        "posicao_brasil": "Ranking Brasil",
+        "nome_municipio": "Município",
+        "sigla_uf": "UF",
+        "populacao": "População",
         "densidade_hab_km2": "Densidade (hab/km²)",
         "pib_per_capita_reais": "PIB per capita (R$)",
-        "nota_densidade": "Nota de densidade", "nota_poder_compra": "Nota de poder de compra",
+        "nota_densidade": "Nota de densidade",
+        "nota_poder_compra": "Nota de poder de compra",
         "nota_final": "Score final",
     }
     tabela = q1.loc[:, list(colunas)].rename(columns=colunas)
     st.dataframe(
-        tabela, hide_index=True,
+        tabela,
+        hide_index=True,
         column_config={
             "Score final": st.column_config.ProgressColumn(
                 "Score final", min_value=0, max_value=100, format="%.1f"
@@ -201,5 +241,7 @@ def exibir_matriz(ranking_nacional: pd.DataFrame, ranking_filtrado: pd.DataFrame
     st.download_button(
         "Baixar municípios do Q1 em CSV",
         data=tabela.to_csv(index=False, sep=";", decimal=",").encode("utf-8-sig"),
-        file_name="municipios_q1.csv", mime="text/csv", key="download_q1",
+        file_name="municipios_q1.csv",
+        mime="text/csv",
+        key="download_q1",
     )

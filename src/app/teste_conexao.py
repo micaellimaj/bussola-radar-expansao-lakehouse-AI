@@ -2,7 +2,6 @@ import pandas as pd
 
 from src.db import criar_engine
 
-
 engine = criar_engine("DATABASE_URL_APP")
 
 query = """
@@ -13,11 +12,7 @@ query = """
 """
 
 with engine.connect() as conexao:
-
-    df_ranking = pd.read_sql_query(
-        query,
-        conexao
-    )
+    df_ranking = pd.read_sql_query(query, conexao)
 
 print(df_ranking)
 

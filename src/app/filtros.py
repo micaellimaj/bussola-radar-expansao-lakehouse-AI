@@ -15,7 +15,6 @@ def limpar_filtros() -> None:
     st.session_state.pop("perfil_municipio", None)
 
 
-
 def exibir_filtros(
     df_indicadores: pd.DataFrame, df_ranking: pd.DataFrame
 ) -> tuple[pd.DataFrame, pd.DataFrame, int]:
@@ -83,7 +82,9 @@ def exibir_filtros(
     st.sidebar.button("Limpar filtros", on_click=limpar_filtros)
 
     # Propaga os filtros para a tabela do ranking por meio da chave municipal.
-    df_ranking_filtrado = df_ranking.loc[
-        df_ranking["id_municipio"].isin(df_indicadores_filtrado["id_municipio"])
-    ].sort_values("posicao_brasil").copy()
+    df_ranking_filtrado = (
+        df_ranking.loc[df_ranking["id_municipio"].isin(df_indicadores_filtrado["id_municipio"])]
+        .sort_values("posicao_brasil")
+        .copy()
+    )
     return df_indicadores_filtrado, df_ranking_filtrado, top_n
