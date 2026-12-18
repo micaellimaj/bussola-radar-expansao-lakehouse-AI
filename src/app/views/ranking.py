@@ -4,7 +4,12 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from src.app.constantes import COLUNAS_RANKING, COR_COMPARACAO, COR_DESTAQUE
+from src.app.constantes import (
+    COLUNAS_RANKING,
+    COR_COMPARACAO,
+    COR_DESTAQUE,
+    COR_OURO,
+)
 from src.app.utils import formatar_numero
 
 
@@ -107,7 +112,11 @@ def exibir_ranking(
         )
 
         # Gráfico: todas as configurações são aplicadas antes da renderização.
-        cores = [COR_DESTAQUE if i < 5 else COR_COMPARACAO for i in range(len(df_top))]
+        # Ouro para o 1º do recorte, verde vivo para os demais do top 5.
+        cores = [
+            COR_OURO if i == 0 else COR_DESTAQUE if i < 5 else COR_COMPARACAO
+            for i in range(len(df_top))
+        ]
         fig_ranking = px.bar(
             df_top,
             x="nota_final",
@@ -156,7 +165,8 @@ def exibir_ranking(
         st.plotly_chart(fig_ranking, key="ranking_top_n")
         st.caption(
             f"Exibindo {len(df_top)} de {len(df_ranking_filtrado)} municípios elegíveis. "
-            "Em verde: até cinco melhores candidatos do recorte."
+            "Em dourado e verde vivo: até cinco melhores candidatos do recorte, "
+            "com o 1º em dourado."
         )
         st.divider()
 

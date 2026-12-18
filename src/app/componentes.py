@@ -1,9 +1,21 @@
 """Componentes comuns da interface."""
 
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
 from src.app.utils import formatar_numero
+
+ASSETS = Path(__file__).resolve().parent / "assets"
+LOGO = ASSETS / "logo.png"
+BANNER = ASSETS / "banner.png"
+
+
+def aplicar_estilo() -> None:
+    """Injeta o CSS dos cartões de KPI."""
+    css = (ASSETS / "style.css").read_text(encoding="utf-8")
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
 
 def exibir_kpis(df_indicadores_filtrado: pd.DataFrame, df_ranking_filtrado: pd.DataFrame) -> None:
@@ -26,6 +38,11 @@ def exibir_kpis(df_indicadores_filtrado: pd.DataFrame, df_ranking_filtrado: pd.D
 
 
 def exibir_cabecalho() -> None:
+    """Mostra o banner do projeto; sem o arquivo, cai no cabeçalho em texto."""
+    if BANNER.exists():
+        st.image(str(BANNER), width="stretch")
+        st.divider()
+        return
     st.caption("BÚSSOLA PÚBLICA  /  INTELIGÊNCIA TERRITORIAL E ECONÔMICA")
     st.title("Radar de Expansão")
     st.write("Mercados prioritários para uma rede de academias de mensalidade acessível.")

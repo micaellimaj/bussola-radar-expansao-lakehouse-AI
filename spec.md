@@ -429,8 +429,11 @@ bem-sucedida em `docs/prints/`.
 ## 7. Dashboard (Streamlit)
 
 Lê **somente a gold**, com um usuário de banco só de leitura. Segue *Storytelling com Dados*:
-título que declara a mensagem, cinza com uma cor de destaque, rótulo direto, nada de pizza,
-medidor, 3D ou eixo secundário.
+título que declara a mensagem, rótulo direto, nada de pizza, medidor, 3D ou eixo
+secundário. O tema é escuro e usa a paleta LegoDados (fundo `#05132E`, cards `#0B224A`, bordas
+`#1A3A6E`, cor primária e destaque em verde `#00C853`, barras secundárias em verde
+`#0E6B37`, vermelho `#E61C24` reservado para alertas). As cores ficam em `src/app/constantes.py` e em
+`.streamlit/config.toml`. O logo do squad aparece no topo da barra lateral.
 
 | Página | Conteúdo | Perguntas |
 |---|---|---|
@@ -509,6 +512,7 @@ python -m src.pipeline --modo completo --etapas silver
 
 # Etapa 5: criar a gold e recalculá-la a partir da silver (cerca de 10 s)
 psql "%DATABASE_URL%" -f sql/03_gold.sql
+psql "%DATABASE_URL%" -f sql/04_gold_historico_populacao.sql  # view usada pelo Streamlit
 python -m src.pipeline --modo completo --etapas gold
 
 # Etapa 6: só o que é novo, de ponta a ponta (é o que o n8n chama)

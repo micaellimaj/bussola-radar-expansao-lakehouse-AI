@@ -1,10 +1,12 @@
 """Cenário econômico nacional (P7 a P10)."""
 
+from typing import Any
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.app.constantes import COR_DESTAQUE
+from src.app.constantes import COR_BORDA, COR_DESTAQUE, COR_OURO, COR_TEXTO_SECUNDARIO
 from src.app.utils import formatar_indicador, formatar_numero
 
 SINAIS_MACRO = {
@@ -75,14 +77,14 @@ def variacao_ipca_mes_anterior(macro: pd.DataFrame, referencia: pd.Series) -> fl
     return float(atual) - float(valores.iloc[0])
 
 
-def formatar_variacao(valor, unidade: str) -> str:
+def formatar_variacao(valor: Any, unidade: str) -> str:
     if pd.isna(valor):
         return "Sem comparação disponível"
     sinal = "+" if float(valor) > 0 else ""
     return f"{sinal}{formatar_numero(float(valor), 2)} {unidade}"
 
 
-def resultado_teste_macro(valor) -> str:
+def resultado_teste_macro(valor: Any) -> str:
     if pd.isna(valor):
         return "Sem dados"
     return "Aprovado" if bool(valor) else "Não aprovado"
@@ -132,15 +134,17 @@ def criar_grafico_macro(
                     y=ponto[coluna],
                     mode="markers",
                     name="Referência do sinal",
-                    marker=dict(size=10, color=COR_DESTAQUE, line=dict(width=1.5, color="white")),
-                    hovertemplate=f"Referência do sinal: %{{x|%m/%Y}}<br>%{{y:,.2f}} {unidade}<extra></extra>",
+                    marker=dict(size=10, color=COR_OURO, line=dict(width=1.5, color="white")),
+                    hovertemplate=(
+                        f"Referência do sinal: %{{x|%m/%Y}}<br>%{{y:,.2f}} {unidade}<extra></extra>"
+                    ),
                 )
             )
     if limite is not None:
         fig.add_hline(
             y=limite,
             line_dash="dash",
-            line_color="#94A3B8",
+            line_color=COR_TEXTO_SECUNDARIO,
             annotation_text=f"Limite: {formatar_numero(limite, 1)}%",
             annotation_position="top left",
         )
@@ -152,7 +156,7 @@ def criar_grafico_macro(
         yaxis_title=unidade,
     )
     fig.update_xaxes(tickformat="%m/%Y", nticks=5, showgrid=False)
-    fig.update_yaxes(showgrid=True, gridcolor="rgba(148,163,184,0.18)")
+    fig.update_yaxes(showgrid=True, gridcolor=COR_BORDA)
     return fig
 
 
@@ -239,7 +243,7 @@ def exibir_cenario_macro(dados: pd.DataFrame) -> None:
                 "Impacto potencial no preço dos equipamentos importados.",
             ),
         ]
-        for coluna, (nome, campo, regra, impacto) in zip(colunas, regras):
+        for coluna, (nome, campo, regra, impacto) in zip(colunas, regras, strict=True):
             coluna.markdown(f"**{nome} — {resultado_teste_macro(referencia[campo])}**")
             coluna.write(regra)
             coluna.caption(impacto)
@@ -265,7 +269,7 @@ def exibir_cenario_macro(dados: pd.DataFrame) -> None:
         ("IPCA acumulado em 12 meses", "ipca_12m_pct", "%", teto_ipca),
         ("Dólar médio mensal", "cambio_medio_mes", "R$/US$", None),
     ]
-    for coluna, (titulo, campo, unidade, limite) in zip(colunas, graficos):
+    for coluna, (titulo, campo, unidade, limite) in zip(colunas, graficos, strict=True):
         with coluna:
             st.markdown(f"**{titulo}**")
             if serie[campo].notna().any():
@@ -276,8 +280,9 @@ def exibir_cenario_macro(dados: pd.DataFrame) -> None:
             else:
                 st.info("Sem dados neste período.")
     st.caption(
-        "Losango: mês incompleto. Ponto destacado: referência do sinal, quando disponível no período. "
-        "Dados ausentes não são interpolados. Cada gráfico possui sua própria unidade e escala."
+        "Losango: mês incompleto. Ponto destacado: referência do sinal, "
+        "quando disponível no período. Dados ausentes não são interpolados. "
+        "Cada gráfico possui sua própria unidade e escala."
     )
 
     st.divider()

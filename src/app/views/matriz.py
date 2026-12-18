@@ -4,7 +4,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.app.constantes import COR_DESTAQUE
+from src.app.constantes import COR_DESTAQUE, COR_TEXTO_SECUNDARIO
 from src.app.utils import formatar_numero
 
 
@@ -56,12 +56,12 @@ def criar_grafico_matriz(
         x1=x_max,
         y0=corte_pib,
         y1=y_max,
-        fillcolor="rgba(15, 118, 110, 0.10)",
+        fillcolor="rgba(0, 200, 83, 0.10)",
         line_width=0,
         layer="below",
     )
-    fig.add_vline(x=corte_densidade, line_dash="dash", line_color="#94A3B8")
-    fig.add_hline(y=corte_pib, line_dash="dash", line_color="#94A3B8")
+    fig.add_vline(x=corte_densidade, line_dash="dash", line_color=COR_TEXTO_SECUNDARIO)
+    fig.add_hline(y=corte_pib, line_dash="dash", line_color=COR_TEXTO_SECUNDARIO)
     fig.add_annotation(
         x=x_max,
         y=y_max,
@@ -115,7 +115,7 @@ def criar_grafico_matriz(
                 else None,
                 textfont=dict(size=11, color=COR_DESTAQUE),
                 marker=dict(
-                    color=COR_DESTAQUE if destaque else "#94A3B8",
+                    color=COR_DESTAQUE if destaque else COR_TEXTO_SECUNDARIO,
                     size=12 if destaque else 7,
                     opacity=1 if destaque else 0.55,
                     line=dict(width=1, color="#FFFFFF") if destaque else dict(width=0),

@@ -9,7 +9,13 @@ RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from src.app.componentes import exibir_cabecalho, exibir_kpis, exibir_rodape  # noqa: E402
+from src.app.componentes import (  # noqa: E402
+    LOGO,
+    aplicar_estilo,
+    exibir_cabecalho,
+    exibir_kpis,
+    exibir_rodape,
+)
 from src.app.dados import carregar_indicadores, carregar_macro, carregar_ranking  # noqa: E402
 from src.app.filtros import exibir_filtros  # noqa: E402
 from src.app.views.macroeconomia import exibir_cenario_macro  # noqa: E402
@@ -30,16 +36,18 @@ PAGINAS = (
 def main() -> None:
     st.set_page_config(
         page_title="Bússola | Radar de Expansão",
-        page_icon="🧭",
+        page_icon=str(LOGO),
         layout="wide",
         initial_sidebar_state="expanded",
     )
     # Mantém os valores dos widgets de outras páginas entre navegações.
     for chave in list(st.session_state):
-        if chave in {"perfil_municipio", "macro_periodo", "metodo_municipio"} or chave.startswith(
-            "metodo_peso_"
-        ):
+        if chave in {"perfil_municipio", "macro_periodo", "metodo_municipio"} or str(
+            chave
+        ).startswith("metodo_peso_"):
             st.session_state[chave] = st.session_state[chave]
+    aplicar_estilo()
+    st.sidebar.image(str(LOGO), width=140)
     st.sidebar.title("Bússola Pública")
     st.sidebar.caption("RADAR DE EXPANSÃO • LEGODADOS")
     pagina = st.sidebar.radio("Navegação", PAGINAS, key="pagina_radar")
@@ -52,7 +60,8 @@ def main() -> None:
             macro = carregar_macro()
     except Exception:
         st.error(
-            "Não foi possível carregar os dados. Verifique a conexão e as permissões de leitura no banco."
+            "Não foi possível carregar os dados. "
+            "Verifique a conexão e as permissões de leitura no banco."
         )
         st.stop()
 
