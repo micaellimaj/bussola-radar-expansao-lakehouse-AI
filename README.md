@@ -4,7 +4,7 @@
 
 Projeto Integrador 2 da pós-graduação em Engenharia de Dados e IA (Xperiun) — Squad **LegoDados**, dando continuidade ao cenário da consultoria **Bússola Pública** do Projeto 1.
 
-> 🚧 **Em construção.** Entrega final em **20/12/2026**. As Etapas 1 a 6 já foram implementadas e integradas na `main` (PRs #1 a #7); a Etapa 7 (Dashboard Streamlit) e o fechamento executivo da Etapa 8 estão em andamento.
+> 🚧 **Em construção.** Entrega final em **20/12/2026**. As Etapas 1 a 6 já foram implementadas e integradas na `main` (PRs #1 a #7); a Etapa 7 (Dashboard Streamlit) foi mesclada no PR #11 e está publicada em [busola-radar-academias.streamlit.app](https://busola-radar-academias.streamlit.app/). O fechamento da Etapa 8 (prints do dashboard e apresentação) está em andamento.
 
 <p align="center">
   <img src="docs/visuais/capa_projeto.jpeg" alt="Capa do Projeto — Radar de Expansão" width="100%" />
@@ -64,7 +64,7 @@ O Lakehouse roda no **Neon** (PostgreSQL serverless) dividido nos schemas `bronz
 | 4. Camada silver | ✅ Mesclada (PR #5). Carregada na `dev` (30/11): 5.571 municípios, 250.672 fatos municipais e 4.958 macro, com as checagens passando. Carga na `production` em 14/12, com as mesmas contagens da `dev`. | [sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py) |
 | 5. Camada gold | ✅ Mesclada (PR #6). Carregada na `dev` (07/12): 338 elegíveis, top 5 Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP, checagens passando. Carga na `production` em 14/12, com conteúdo idêntico ao da `dev`. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
 | 6. Automação n8n | ✅ Mesclada (PR #7). Na `dev` (14/12): execução disparada pelo agendamento, pelo caminho completo, em horário de teste. Falta ligar na `production`. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
-| 7. Dashboard Streamlit | ⏳ Pendente | — |
+| 7. Dashboard Streamlit | ✅ Mesclada (PR #11) e publicada no Streamlit Cloud: [busola-radar-academias.streamlit.app](https://busola-radar-academias.streamlit.app/). Cinco páginas (ranking com filtros de região, estado e porte; densidade × PIB per capita; perfil municipal; cenário econômico; como o ranking funciona). Lê só a gold, com o usuário `app_leitura`. | [src/app/](src/app/) · [docs/dashboard_refatoracao.md](docs/dashboard_refatoracao.md) |
 | 8. GitHub e README | 🔁 Contínua | este arquivo |
 
 ## <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWNudXA2aXQ4czczYzh6bjF1MW9lemk1dWs3enVybHMyNXE3N24xMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/Jx3kkMqtQbfPlVbKVR/giphy.gif" alt="dados_8" width="30" height="30" /> Evidências de Execução
@@ -73,7 +73,8 @@ O Lakehouse roda no **Neon** (PostgreSQL serverless) dividido nos schemas `bronz
 |---|---|
 | ![Execução do workflow disparada pelo agendamento do n8n](docs/prints/n8n_execucao_agendada.png) | **Execução de 14/12/2026 (disparada pelo agendamento):** o workflow rodou sozinho pelo caminho completo: havia IPCA, Selic e dólar novos, o pipeline incremental rodou e o lote terminou com `sucesso`. Teste feito às 16:31, numa cópia temporária da `dev`; o agendamento do workflow segue às segundas, 06:00. |
 | ![Execução bem-sucedida do workflow no n8n](docs/prints/n8n_execucao_sucesso.png) | **Execução de 07/12/2026 (disparada à mão):** o banco estava em dia e o workflow encerrou em *"Nada novo"* após comparar as 5 APIs com o Neon. |
-| `[Em breve]` | **Carga oficial Silver e Gold na `production`:** validação das contagens finais e linhagem no banco de produção. |
+| `[Em breve]` | **Prints do dashboard Streamlit:** ranking, perfil municipal, cenário econômico e metodologia, tirados do app publicado. |
+| — | **Carga oficial Silver e Gold na `production` (14/12/2026):** checagens da silver (6) e da gold (6) passando, com as mesmas contagens da `dev`: 5.571 municípios, 250.672 fatos municipais e 4.985 registros macro na silver; 5.571 indicadores, 338 elegíveis no ranking e 84 meses de contexto macro na gold. As tabelas da gold têm conteúdo idêntico ao da `dev`. |
 
 ---
 
