@@ -1,7 +1,19 @@
 """Constantes visuais e rótulos compartilhados."""
 
-COR_DESTAQUE = "#0F766E"
-COR_COMPARACAO = "#CBD5E1"
+# Paleta LegoDados, sugerida pelo squad para o tema escuro.
+COR_FUNDO = "#05132E"
+COR_SUPERFICIE = "#0B224A"
+COR_BORDA = "#1A3A6E"
+COR_TEXTO = "#F4F7FC"
+COR_TEXTO_SECUNDARIO = "#A3B8D7"
+COR_VERMELHO = "#E61C24"
+COR_VERDE = "#00C853"
+COR_VERDE_PINHEIRO = "#0E6B37"
+# O hex do dourado nao veio na sugestao do squad; ajustar quando for definido.
+COR_OURO = "#FFC83D"
+
+COR_DESTAQUE = COR_VERDE
+COR_COMPARACAO = COR_VERDE_PINHEIRO
 
 ROTULOS_PORTE = {
     "ate_50_mil": "Até 50 mil habitantes",

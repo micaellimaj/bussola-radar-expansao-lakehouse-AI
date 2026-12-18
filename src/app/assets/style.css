@@ -1,0 +1,15 @@
+/* Cartões de KPI na cor de superfície da paleta. */
+[data-testid="stMetric"] {
+    background-color: #0B224A;
+    border: 1px solid #1A3A6E;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #A3B8D7;
+}
+
+hr {
+    border-color: #1A3A6E;
+}

@@ -1,8 +1,8 @@
-# Tema institucional. Credenciais ficam no .env ou nos Secrets, nunca aqui.
+# Tema escuro com a paleta LegoDados. Credenciais ficam no .env ou nos Secrets, nunca aqui.
 [theme]
-base = "light"
-primaryColor = "#0F766E"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F1F5F9"
-textColor = "#1E293B"
+base = "dark"
+primaryColor = "#E61C24"
+backgroundColor = "#05132E"
+secondaryBackgroundColor = "#0B224A"
+textColor = "#F4F7FC"
 font = "sans serif"

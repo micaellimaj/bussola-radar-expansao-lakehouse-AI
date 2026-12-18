@@ -6,7 +6,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.app.constantes import COR_DESTAQUE
+from src.app.constantes import COR_BORDA, COR_DESTAQUE, COR_OURO, COR_TEXTO_SECUNDARIO
 from src.app.utils import formatar_indicador, formatar_numero
 
 SINAIS_MACRO = {
@@ -134,7 +134,7 @@ def criar_grafico_macro(
                     y=ponto[coluna],
                     mode="markers",
                     name="Referência do sinal",
-                    marker=dict(size=10, color=COR_DESTAQUE, line=dict(width=1.5, color="white")),
+                    marker=dict(size=10, color=COR_OURO, line=dict(width=1.5, color="white")),
                     hovertemplate=(
                         f"Referência do sinal: %{{x|%m/%Y}}<br>%{{y:,.2f}} {unidade}<extra></extra>"
                     ),
@@ -144,7 +144,7 @@ def criar_grafico_macro(
         fig.add_hline(
             y=limite,
             line_dash="dash",
-            line_color="#94A3B8",
+            line_color=COR_TEXTO_SECUNDARIO,
             annotation_text=f"Limite: {formatar_numero(limite, 1)}%",
             annotation_position="top left",
         )
@@ -156,7 +156,7 @@ def criar_grafico_macro(
         yaxis_title=unidade,
     )
     fig.update_xaxes(tickformat="%m/%Y", nticks=5, showgrid=False)
-    fig.update_yaxes(showgrid=True, gridcolor="rgba(148,163,184,0.18)")
+    fig.update_yaxes(showgrid=True, gridcolor=COR_BORDA)
     return fig
 
 
