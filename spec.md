@@ -509,6 +509,7 @@ python -m src.pipeline --modo completo --etapas silver
 
 # Etapa 5: criar a gold e recalculá-la a partir da silver (cerca de 10 s)
 psql "%DATABASE_URL%" -f sql/03_gold.sql
+psql "%DATABASE_URL%" -f sql/04_gold_historico_populacao.sql  # view usada pelo Streamlit
 python -m src.pipeline --modo completo --etapas gold
 
 # Etapa 6: só o que é novo, de ponta a ponta (é o que o n8n chama)
