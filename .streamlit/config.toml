@@ -1,7 +1,7 @@
 # Tema escuro com a paleta LegoDados. Credenciais ficam no .env ou nos Secrets, nunca aqui.
 [theme]
 base = "dark"
-primaryColor = "#E61C24"
+primaryColor = "#00C853"
 backgroundColor = "#05132E"
 secondaryBackgroundColor = "#0B224A"
 textColor = "#F4F7FC"

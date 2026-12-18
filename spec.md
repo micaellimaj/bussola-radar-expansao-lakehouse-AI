@@ -431,8 +431,8 @@ bem-sucedida em `docs/prints/`.
 Lê **somente a gold**, com um usuário de banco só de leitura. Segue *Storytelling com Dados*:
 título que declara a mensagem, rótulo direto, nada de pizza, medidor, 3D ou eixo
 secundário. O tema é escuro e usa a paleta LegoDados (fundo `#05132E`, cards `#0B224A`, bordas
-`#1A3A6E`, destaque em verde `#00C853`, barras secundárias em verde `#0E6B37`, vermelho
-`#E61C24` em botões e controles). As cores ficam em `src/app/constantes.py` e em
+`#1A3A6E`, cor primária e destaque em verde `#00C853`, barras secundárias em verde
+`#0E6B37`, vermelho `#E61C24` reservado para alertas). As cores ficam em `src/app/constantes.py` e em
 `.streamlit/config.toml`. O logo do squad aparece no topo da barra lateral.
 
 | Página | Conteúdo | Perguntas |
