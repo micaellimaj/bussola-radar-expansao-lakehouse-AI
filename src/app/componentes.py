@@ -9,7 +9,7 @@ from src.app.utils import formatar_numero
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.png"
-BANNER = ASSETS / "banner.png"
+BANNER = ASSETS / "banner.jpeg"
 
 
 def aplicar_estilo() -> None:
