@@ -36,9 +36,9 @@ def main() -> None:
     )
     # Mantém os valores dos widgets de outras páginas entre navegações.
     for chave in list(st.session_state):
-        if chave in {"perfil_municipio", "macro_periodo", "metodo_municipio"} or chave.startswith(
-            "metodo_peso_"
-        ):
+        if chave in {"perfil_municipio", "macro_periodo", "metodo_municipio"} or str(
+            chave
+        ).startswith("metodo_peso_"):
             st.session_state[chave] = st.session_state[chave]
     st.sidebar.title("Bússola Pública")
     st.sidebar.caption("RADAR DE EXPANSÃO • LEGODADOS")
@@ -52,7 +52,8 @@ def main() -> None:
             macro = carregar_macro()
     except Exception:
         st.error(
-            "Não foi possível carregar os dados. Verifique a conexão e as permissões de leitura no banco."
+            "Não foi possível carregar os dados. "
+            "Verifique a conexão e as permissões de leitura no banco."
         )
         st.stop()
 

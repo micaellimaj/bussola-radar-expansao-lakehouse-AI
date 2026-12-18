@@ -1,5 +1,7 @@
 """Perfil municipal e comparativos P4 e P5."""
 
+from typing import Any
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -17,14 +19,14 @@ NOTAS_PERFIL = {
 }
 
 
-def diferenca_pib_per_capita(municipal, estadual) -> float | None:
+def diferenca_pib_per_capita(municipal: Any, estadual: Any) -> float | None:
     """Diferença percentual em relação à referência estadual da Gold."""
     if pd.isna(municipal) or pd.isna(estadual) or float(estadual) <= 0:
         return None
     return (float(municipal) / float(estadual) - 1) * 100
 
 
-def criar_benchmark_pib(municipal, estadual) -> go.Figure:
+def criar_benchmark_pib(municipal: Any, estadual: Any) -> go.Figure:
     fig = go.Figure(
         go.Bar(
             x=[float(municipal), float(estadual)],
@@ -307,7 +309,8 @@ def exibir_perfil_municipal(indicadores: pd.DataFrame, ranking: pd.DataFrame) ->
         except Exception:
             st.info(
                 "Histórico indisponível. Verifique se a view gold.historico_populacao "
-                "foi criada e se app_leitura possui acesso. Os demais indicadores continuam disponíveis."
+                "foi criada e se app_leitura possui acesso. "
+                "Os demais indicadores continuam disponíveis."
             )
         else:
             serie = historico.loc[historico["id_municipio"].eq(id_municipio)].dropna(

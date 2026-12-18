@@ -20,5 +20,10 @@ strict = true
 warn_unused_ignores = true
 exclude = ["\\.venv"]
 
+# plotly nao publica stubs de tipo.
+[[tool.mypy.overrides]]
+module = ["plotly", "plotly.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

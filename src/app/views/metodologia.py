@@ -7,6 +7,8 @@ import streamlit as st
 from src.app.constantes import COR_DESTAQUE
 from src.app.utils import formatar_numero
 
+REPO = "https://github.com/micaellimaj/bussola-radar-expansao-lakehouse-AI/blob/main"
+
 CRITERIOS_METODO = {
     "poder_compra": (
         "Poder de compra",
@@ -147,7 +149,8 @@ def exibir_simulador_metodo(ranking: pd.DataFrame, pesos_oficiais: dict[str, flo
         },
     )
     opcoes = simulado.sort_values(["nome_municipio", "sigla_uf"])
-    nomes = dict(zip(opcoes["id_municipio"], opcoes["nome_municipio"] + " - " + opcoes["sigla_uf"]))
+    rotulos = opcoes["nome_municipio"] + " - " + opcoes["sigla_uf"]
+    nomes = dict(zip(opcoes["id_municipio"], rotulos, strict=True))
     ids = opcoes["id_municipio"].tolist()
     municipio = st.selectbox(
         "Comparar um município elegível",
@@ -213,7 +216,8 @@ def exibir_metodologia(
         "para apoiar a triagem de mercados de uma rede de academias de mensalidade acessível."
     )
     st.caption(
-        "Metodologia nacional: os filtros territoriais não alteram os percentis nem os pesos oficiais."
+        "Metodologia nacional: os filtros territoriais não alteram "
+        "os percentis nem os pesos oficiais."
     )
     col1, col2, col3 = st.columns(3)
     col1.metric("Universo municipal", formatar_numero(len(indicadores)))
@@ -233,9 +237,10 @@ def exibir_metodologia(
     )
     st.markdown("### 1. Elegibilidade")
     st.write(
-        f"População estimada de pelo menos {formatar_numero(pop_min)} habitantes, sem limite superior, "
-        "e disponibilidade dos cinco indicadores usados no score. Municípios sem os dados "
-        "necessários permanecem consultáveis no perfil municipal, mas ficam fora do ranking."
+        f"População estimada de pelo menos {formatar_numero(pop_min)} habitantes, "
+        "sem limite superior, e disponibilidade dos cinco indicadores usados no score. "
+        "Municípios sem os dados necessários permanecem consultáveis no perfil municipal, "
+        "mas ficam fora do ranking."
     )
     st.markdown("### 2. Critérios e pesos da configuração")
     criterios = pd.DataFrame(
@@ -299,14 +304,17 @@ def exibir_metodologia(
         st.markdown(
             "- **PIB per capita:** PIB em reais dividido pela população do mesmo ano; "
             "se indisponível, usa-se a estimativa disponível mais próxima e posterior.\n"
-            f"- **Densidade:** população recente dividida pela área territorial de {janelas['ano_area_territorial']}.\n"
-            f"- **Crescimento populacional:** taxa anualizada desde {janelas['ano_base_crescimento_populacao']}.\n"
-            f"- **Dinamismo:** crescimento real anualizado do PIB desde {janelas['ano_base_crescimento_pib']}, "
-            "descontando a inflação acumulada pelo IPCA."
+            "- **Densidade:** população recente dividida pela área territorial de "
+            f"{janelas['ano_area_territorial']}.\n"
+            "- **Crescimento populacional:** taxa anualizada desde "
+            f"{janelas['ano_base_crescimento_populacao']}.\n"
+            "- **Dinamismo:** crescimento real anualizado do PIB desde "
+            f"{janelas['ano_base_crescimento_pib']}, descontando a inflação acumulada pelo IPCA."
         )
         st.latex(r"g=100\left[\left(\frac{V_f}{V_0}\right)^{1/t}-1\right]")
         st.caption(
-            "No crescimento real do PIB, a razão V_f/V_0 é dividida pelo fator de inflação acumulado antes da anualização."
+            "No crescimento real do PIB, a razão V_f/V_0 é dividida pelo fator de inflação "
+            "acumulado antes da anualização."
         )
     st.divider()
     if divergencia:
@@ -317,8 +325,10 @@ def exibir_metodologia(
     st.markdown("### 4. Fontes de dados e linhagem")
     st.markdown(
         "- [IBGE — SIDRA](https://sidra.ibge.gov.br/): população, PIB, área territorial e IPCA.\n"
-        "- [IBGE — API de Localidades](https://servicodados.ibge.gov.br/api/docs/localidades): municípios, UFs e regiões.\n"
-        "- [Banco Central — SGS](https://www.bcb.gov.br/estabilidadefinanceira/seriestemporais): Selic e câmbio."
+        "- [IBGE — API de Localidades]"
+        "(https://servicodados.ibge.gov.br/api/docs/localidades): municípios, UFs e regiões.\n"
+        "- [Banco Central — SGS]"
+        "(https://www.bcb.gov.br/estabilidadefinanceira/seriestemporais): Selic e câmbio."
     )
     st.code("APIs → Bronze (JSON) → Silver (dados tratados) → Gold → Streamlit", language=None)
     st.caption(
@@ -340,26 +350,32 @@ def exibir_metodologia(
         datas.append({"Conjunto": nome, "Última atualização (Brasília)": rotulo})
     st.dataframe(pd.DataFrame(datas), hide_index=True)
     st.caption(
-        "Atualização semanal prevista via n8n. As datas acima refletem a carga efetivamente registrada. "
+        "Atualização semanal prevista via n8n. "
+        "As datas acima refletem a carga efetivamente registrada. "
         "Resultados em cache por até uma hora, conforme a especificação."
     )
     st.markdown("### 5. Limitações e uso responsável")
     st.markdown(
-        "- PIB per capita não equivale à renda disponível das famílias; indústria, mineração e royalties podem distorcê-lo.\n"
-        "- Densidade municipal mistura áreas urbanas e rurais e não mede o raio de atendimento de uma academia.\n"
-        "- PIB municipal tem defasagem; os anos de referência dos indicadores podem ser diferentes.\n"
-        f"- Estimativas populacionais anteriores a {janelas['ano_base_crescimento_populacao']} têm quebra de base; "
-        "não são usadas no crescimento.\n"
-        "- O modelo não inclui concorrência, faixa etária, aluguel, localização intramunicipal, "
-        "previsão de matrículas ou retorno financeiro.\n"
+        "- PIB per capita não equivale à renda disponível das famílias; "
+        "indústria, mineração e royalties podem distorcê-lo.\n"
+        "- Densidade municipal mistura áreas urbanas e rurais e não mede o raio de "
+        "atendimento de uma academia.\n"
+        "- PIB municipal tem defasagem; os anos de referência dos indicadores podem ser "
+        "diferentes.\n"
+        f"- Estimativas populacionais anteriores a {janelas['ano_base_crescimento_populacao']} "
+        "têm quebra de base; não são usadas no crescimento.\n"
+        "- O modelo não inclui concorrência, faixa etária, aluguel, localização "
+        "intramunicipal, previsão de matrículas ou retorno financeiro.\n"
         "- O contexto macroeconômico é nacional e separado da nota municipal.\n"
-        "- Os critérios foram definidos para um cliente hipotético e precisam ser validados com um cliente real."
+        "- Os critérios foram definidos para um cliente hipotético e precisam ser validados "
+        "com um cliente real."
     )
     st.info(
-        "Use o ranking como triagem para estudos de mercado e viabilidade, não como decisão automática de investimento."
+        "Use o ranking como triagem para estudos de mercado e viabilidade, "
+        "não como decisão automática de investimento."
     )
     st.markdown(
-        "Documentação: [PRD](https://github.com/micaellimaj/bussola-radar-expansao-lakehouse-AI/blob/main/prd.md) · "
-        "[Especificação técnica](https://github.com/micaellimaj/bussola-radar-expansao-lakehouse-AI/blob/main/spec.md) · "
-        "[Configuração dos pesos](https://github.com/micaellimaj/bussola-radar-expansao-lakehouse-AI/blob/main/config/ranking.toml)"
+        f"Documentação: [PRD]({REPO}/prd.md) · "
+        f"[Especificação técnica]({REPO}/spec.md) · "
+        f"[Configuração dos pesos]({REPO}/config/ranking.toml)"
     )
