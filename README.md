@@ -4,7 +4,7 @@
 
 Projeto Integrador 2 da pós-graduação em Engenharia de Dados e IA (Xperiun) — Squad **LegoDados**, dando continuidade ao cenário da consultoria **Bússola Pública** do Projeto 1.
 
-> 🚧 **Em construção.** Entrega final em **20/12/2026**. As Etapas 1 a 6 já foram implementadas e integradas na `main` (PRs #1 a #7); a Etapa 7 (Dashboard Streamlit) foi mesclada no PR #11 e está publicada em [busola-radar-academias.streamlit.app](https://busola-radar-academias.streamlit.app/). O fechamento da Etapa 8 (apresentação executiva) está em andamento.
+> ✅ **Projeto entregue em 20/12/2026.** As oito etapas estão na `main`: lakehouse com bronze, silver e gold carregadas na `production`, atualização semanal pelo n8n e dashboard publicado em [busola-radar-academias.streamlit.app](https://busola-radar-academias.streamlit.app/). A apresentação executiva (6 slides) é entregue à parte.
 
 <p align="center">
   <img src="docs/visuais/capa_projeto.jpeg" alt="Capa do Projeto — Radar de Expansão" width="100%" />
@@ -63,9 +63,9 @@ O Lakehouse roda no **Neon** (PostgreSQL serverless) dividido nos schemas `bronz
 | 3. Camada bronze | ✅ Carga completa na `production` (29/11: 71 chamadas, lote `sucesso`); a `dev` tem uma cópia. O modo incremental entrou na Etapa 6 e atualizou a `production` em 14/12 (20 chamadas). | [sql/01_schemas_bronze.sql](sql/01_schemas_bronze.sql) · [src/ingestao/](src/ingestao/) · [src/pipeline.py](src/pipeline.py) |
 | 4. Camada silver | ✅ Mesclada (PR #5). Carregada na `dev` (30/11): 5.571 municípios, 250.672 fatos municipais e 4.958 macro, com as checagens passando. Carga na `production` em 14/12, com as mesmas contagens da `dev`. | [sql/02_silver.sql](sql/02_silver.sql) · [src/transformacao/silver.py](src/transformacao/silver.py) |
 | 5. Camada gold | ✅ Mesclada (PR #6). Carregada na `dev` (07/12): 338 elegíveis, top 5 Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP, checagens passando. Carga na `production` em 14/12, com conteúdo idêntico ao da `dev`. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
-| 6. Automação n8n | ✅ Mesclada (PR #7). Na `dev` (14/12): execução disparada pelo agendamento, pelo caminho completo, em horário de teste. Falta ligar na `production`. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
+| 6. Automação n8n | ✅ Mesclada (PR #7). Na `dev` (14/12): execução disparada pelo agendamento, pelo caminho completo, em horário de teste. A `production` recebeu o mesmo incremental em 14/12 (20 chamadas), rodado pelo pipeline. O agendamento do n8n segue na `dev`: apontar a credencial para a `production` é o primeiro dos próximos passos. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
 | 7. Dashboard Streamlit | ✅ Mesclada (PR #11) e publicada no Streamlit Cloud: [busola-radar-academias.streamlit.app](https://busola-radar-academias.streamlit.app/). Tema escuro com a paleta e o logo do squad. Cinco páginas (ranking com filtros de região, estado e porte; densidade × PIB per capita; perfil municipal; cenário econômico; como o ranking funciona). Lê só a gold, com o usuário `app_leitura`. | [src/app/](src/app/) · [docs/dashboard_refatoracao.md](docs/dashboard_refatoracao.md) |
-| 8. GitHub e README | 🔁 Contínua | este arquivo |
+| 8. GitHub e README | ✅ README final, prints do n8n e do Streamlit, prompts das Etapas 1 a 8 e a seção [Como usamos IA](#como-usamos-ia-neste-projeto). Apresentação executiva entregue à parte. | este arquivo · [prompts/](prompts/) |
 
 ## <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWNudXA2aXQ4czczYzh6bjF1MW9lemk1dWs3enVybHMyNXE3N24xMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/Jx3kkMqtQbfPlVbKVR/giphy.gif" alt="dados_8" width="30" height="30" /> Evidências de Execução
 
@@ -195,6 +195,31 @@ Esses testes rodam dentro de uma transação desfeita no fim, então nada fica g
 
 ---
 
+## Como usamos IA neste projeto
+
+A IA foi parceira de desenvolvimento nas oito etapas, com uma regra fixa: ela trabalha sobre o que está escrito, e a revisão do squad decide o que entra.
+
+**Regras antes do código.** O [prd.md](prd.md), o [spec.md](spec.md) e o [agents.md](agents.md) foram escritos antes da primeira linha de Python, com a IA rascunhando e o squad revisando. O `agents.md` diz o que a IA sempre faz (ler o prd e o spec antes de qualquer tarefa) e o que nunca faz (apagar dado da bronze, colocar chave de acesso no código, mudar o modelo sem atualizar o spec). O [CLAUDE.md](CLAUDE.md) importa esse arquivo, então toda sessão começa com as mesmas regras.
+
+**Ferramentas.** Claude Code (VS Code) nas Etapas 1 a 6, ChatGPT na Etapa 7 e Antigravity na Etapa 8.
+
+**Registro.** Cada etapa tem um arquivo em [prompts/](prompts/) com o prompt, o que a IA entregou e o que precisamos ajustar. O ajuste é a parte que importa: é ele que mostra a revisão humana. Alguns exemplos:
+
+| Etapa | O que a revisão encontrou | O que o squad decidiu |
+|---|---|---|
+| 1. Planejamento | Ao testar a densidade, apareceu Altamira (PA) com cerca de 1 hab/km² por causa da área de floresta. | Densidade com peso baixo (15%) e a limitação registrada no prd §7, em vez de escondida. |
+| 2. Exploração | O BCB devolveu 502 numa janela de 10 anos exatos, e parecia regra da API. | Repetimos com outras datas e outra série: era instabilidade. Janelas de 1 ano ficaram como precaução documentada, não como limite oficial. |
+| 3. Bronze | O SQLAlchemy 2.1 usa o driver `psycopg` (v3) por padrão e quebrou o `create_engine`. | Driver fixado no `src/db.py` e no spec §9. A connection string nunca foi colada no chat. |
+| 4. Silver | A checagem "PIB > 0" do spec falhou: Guamaré-RN tem PIB oficial negativo em 2012. | A IA parou e perguntou. Mantivemos o dado do IBGE, registrado como aviso, e o spec foi corrigido. |
+| 5. Gold | Quando a gold ficou pronta, a máquina ainda não tinha acesso ao banco. | A IA rodou ingestão, silver e gold em memória com as APIs ao vivo. Depois, no banco, os números se repetiram: 338 elegíveis e o mesmo top 5. |
+| 6. n8n | O BCB responde 404 quando a janela não tem dado, e o `/ultimos/1` da Selic devolve 304 sem corpo no `fetch` do Node. | O 404 virou "nada novo" no incremental, e o workflow pede os últimos 10 dias. Testado antes de ligar o agendamento. |
+| 7. Streamlit | Filtrar por estado ou região não podia mexer na posição nacional nem nas notas da gold. | A posição e as notas oficiais vêm prontas da gold; o filtro só recorta. O app lê só a gold, com o usuário `app_leitura`. |
+| 8. README | A versão reescrita pela IA trazia a arquitetura num bloco Mermaid. | Trocado pela imagem da arquitetura, com títulos e fotos do squad revisados à mão. |
+
+**O que aprendemos.** A IA acelerou o que era repetitivo (DDL, testes, parsing do JSON do IBGE, páginas do dashboard) e errou onde o dado real contradizia a documentação. Por isso as checagens da silver e da gold desfazem a carga inteira quando algo não bate: é o que transforma um erro silencioso da IA numa pergunta para o squad.
+
+---
+
 ## <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNW42MXE1YmRyMW1kM283cDVzaDgwYXNqNWNnZXZ2Y3k1cm5jbXBuMSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/GZOpWWBRQNijCnZ40W/giphy.gif" alt="dados_10" width="30" height="30" /> Estrutura de Pastas do Repositório
 
 ```text
@@ -215,7 +240,7 @@ bussola-radar-expansao-lakehouse-AI/
 │   ├── iniciar_windows.ps1          # Opção local no Windows sem Docker
 │   ├── radar_expansao_semanal.json  # Workflow exportado (17 nós)
 │   └── README.md
-├── prompts/                         # Registro do processo com IA (Etapas 1 a 6)
+├── prompts/                         # Registro do processo com IA (Etapas 1 a 8)
 ├── sql/
 │   ├── 01_schemas_bronze.sql        # Schemas e tabelas append-only da bronze
 │   ├── 02_silver.sql                # Modelo estrela + controle_carga
