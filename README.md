@@ -4,7 +4,7 @@
 
 Projeto Integrador 2 da pós-graduação em Engenharia de Dados e IA (Xperiun) — Squad **LegoDados**, dando continuidade ao cenário da consultoria **Bússola Pública** do Projeto 1.
 
-> ✅ **Projeto entregue em 20/12/2026.** As oito etapas estão na `main`: lakehouse com bronze, silver e gold carregadas na `production`, atualização semanal pelo n8n e dashboard publicado em [busola-radar-academias.streamlit.app](https://busola-radar-academias.streamlit.app/). A apresentação executiva (6 slides) é entregue à parte.
+> ✅ **Projeto entregue em 20/12/2026.** As oito etapas estão na `main`: lakehouse com bronze, silver e gold carregadas na `production`, atualização semanal pelo n8n e dashboard publicado em [busola-radar-academias.streamlit.app](https://busola-radar-academias.streamlit.app/). A apresentação executiva (6 slides) está em [Radar_de_Expansao_Pitch.pptx](docs/apresenta%C3%A7%C3%A3o/Radar_de_Expansao_Pitch.pptx).
 
 <p align="center">
   <img src="docs/visuais/capa_projeto.jpeg" alt="Capa do Projeto — Radar de Expansão" width="100%" />
@@ -65,7 +65,7 @@ O Lakehouse roda no **Neon** (PostgreSQL serverless) dividido nos schemas `bronz
 | 5. Camada gold | ✅ Mesclada (PR #6). Carregada na `dev` (07/12): 338 elegíveis, top 5 Itajaí-SC, Betim-MG, Osasco-SP, Sorocaba-SP e Barueri-SP, checagens passando. Carga na `production` em 14/12, com conteúdo idêntico ao da `dev`. | [sql/03_gold.sql](sql/03_gold.sql) · [src/transformacao/gold.py](src/transformacao/gold.py) · [config/ranking.toml](config/ranking.toml) |
 | 6. Automação n8n | ✅ Mesclada (PR #7). Na `dev` (14/12): execução disparada pelo agendamento, pelo caminho completo, em horário de teste. A `production` recebeu o mesmo incremental em 14/12 (20 chamadas), rodado pelo pipeline. O agendamento do n8n segue na `dev`: apontar a credencial para a `production` é o primeiro dos próximos passos. | [n8n/](n8n/) · [src/ingestao/incremental.py](src/ingestao/incremental.py) |
 | 7. Dashboard Streamlit | ✅ Mesclada (PR #11) e publicada no Streamlit Cloud: [busola-radar-academias.streamlit.app](https://busola-radar-academias.streamlit.app/). Tema escuro com a paleta e o logo do squad. Cinco páginas (ranking com filtros de região, estado e porte; densidade × PIB per capita; perfil municipal; cenário econômico; como o ranking funciona). Lê só a gold, com o usuário `app_leitura`. | [src/app/](src/app/) · [docs/dashboard_refatoracao.md](docs/dashboard_refatoracao.md) |
-| 8. GitHub e README | ✅ README final, prints do n8n e do Streamlit, prompts das Etapas 1 a 8 e a seção [Como usamos IA](#como-usamos-ia-neste-projeto). Apresentação executiva entregue à parte. | este arquivo · [prompts/](prompts/) |
+| 8. GitHub e README | ✅ README final, prints do n8n e do Streamlit, prompts das Etapas 1 a 8 e a seção [Como usamos IA](#como-usamos-ia-neste-projeto). [Apresentação executiva](docs/apresenta%C3%A7%C3%A3o/Radar_de_Expansao_Pitch.pptx) em 6 slides. | este arquivo · [prompts/](prompts/) · [pitch](docs/apresenta%C3%A7%C3%A3o/Radar_de_Expansao_Pitch.pptx) |
 
 ## <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWNudXA2aXQ4czczYzh6bjF1MW9lemk1dWs3enVybHMyNXE3N24xMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/Jx3kkMqtQbfPlVbKVR/giphy.gif" alt="dados_8" width="30" height="30" /> Evidências de Execução
 
@@ -228,6 +228,7 @@ bussola-radar-expansao-lakehouse-AI/
 ├── config/
 │   └── ranking.toml                 # Pesos, corte de população e janelas do ranking
 ├── docs/
+│   ├── apresentação/                # Pitch executivo (Radar_de_Expansao_Pitch.pptx)
 │   ├── exploracao/
 │   │   ├── amostras/                # 9 respostas JSON para testes sem rede/banco
 │   │   └── resultados_exploracao.json
